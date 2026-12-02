@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as AppColors.splash, so the app opens without a flash of white. -->
+    <color name="splash_background">#ECEEF1</color>
+</resources>

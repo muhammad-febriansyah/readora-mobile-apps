@@ -6,6 +6,9 @@ abstract final class AppColors {
   static const primary = Color(0xFF016040);
   static const onPrimary = Color(0xFFFFFFFF);
 
+  /// The end of the header gradient on home.
+  static const primaryDark = Color(0xFF014A32);
+
   static const background = Color(0xFFF7F8FD);
   static const foreground = Color(0xFF0A0A0A);
   static const card = Color(0xFFFFFFFF);
@@ -13,6 +16,9 @@ abstract final class AppColors {
   static const secondary = Color(0xFFF5F5F5);
   static const onSecondary = Color(0xFF171717);
   static const muted = Color(0xFFF5F5F5);
+
+  /// `muted` over the page background is too faint on phones, so segmented tabs use this.
+  static const mutedSurface = Color(0xFFECEDF1);
   static const mutedForeground = Color(0xFF636363);
 
   /// Primary tint for hover, badges, and selected chips.
@@ -31,6 +37,24 @@ abstract final class AppColors {
   static const onError = Color(0xFF991B1B);
   static const info = Color(0xFFDBEAFE);
   static const onInfo = Color(0xFF1E40AF);
+
+  /// Only for loving a book, never for errors.
+  static const love = Color(0xFFE11D48);
+  static const loveSurface = Color(0xFFFFF1F3);
+
+  /// Bars that are not selected, and the days of the calendar from none to long.
+  static const chartSoft = Color(0xFF8FC3AC);
+  static const heat = [Color(0xFFF1F2F6), Color(0xFFCFE6DB), chartSoft, Color(0xFF3F9271), primary];
+
+  static const neutral = Color(0xFFE2E8F0);
+  static const onNeutral = Color(0xFF334155);
+
+  /// Primary at 10% on white, the web skeleton color.
+  static const skeleton = Color(0xFFE6EFEC);
+
+  /// The splash screen. The native launch screens use the same color.
+  static const splash = Color(0xFFECEEF1);
+  static const splashPattern = Color(0xFFDADEE4);
 
   /// Solid toast surfaces, dark enough for white text to stay readable.
   static const toastSuccess = Color(0xFF15803D);

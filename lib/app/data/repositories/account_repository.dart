@@ -1,0 +1,104 @@
+import 'package:dio/dio.dart';
+import 'package:get/get.dart' show Trans;
+
+import '../../core/utils/paged_controller.dart';
+import '../../core/utils/reader_clock.dart';
+import '../models/account.dart';
+import '../models/home_data.dart';
+import '../providers/api_exception.dart';
+
+/// Everything behind the profile tab. Every method throws an [ApiException].
+class AccountRepository {
+  const AccountRepository(this._api);
+
+  final Dio _api;
+
+  static ApiException get _incomplete => ApiException('Jawaban server tidak lengkap. Coba lagi nanti.'.tr);
+
+  Future<Map<String, dynamic>> _get(String path, [Map<String, Object>? query]) async {
+    final response = await guardApi(() => _api.get<Map<String, dynamic>>(path, queryParameters: query));
+
+    return response.data ?? const {};
+  }
+
+  Future<AccountOverview> overview() async {
+    final body = await _get('/me/overview', {'utc_offset': ReaderClock.utcOffsetMinutes});
+    final data = body['data'];
+
+    return data is Map<String, dynamic> ? AccountOverview.fromJson(data) : throw _incomplete;
+  }
+
+  Future<void> updateProfile({required String name, required String email, String? phone, String? address}) =>
+      guardApi(() => _api.patch<void>('/me', data: {'name': name, 'email': email, 'phone': phone, 'address': address}));
+
+  Future<void> updateAvatar(String path) => guardApi(
+    () async => _api.post<void>(
+      '/me/avatar',
+      data: FormData.fromMap({'avatar': await MultipartFile.fromFile(path)}),
+      options: Options(sendTimeout: const Duration(seconds: 60)),
+    ),
+  );
+
+  Future<void> deleteAvatar() => guardApi(() => _api.delete<void>('/me/avatar'));
+
+  /// Null when the plan has no seats to share.
+  Future<SeatPlan?> seats() async => SeatPlan.tryParse((await _get('/me/seats'))['data']);
+
+  Future<String> invite() async {
+    final response = await guardApi(() => _api.post<Map<String, dynamic>>('/me/seats/invites'));
+    final data = response.data?['data'];
+    final code = data is Map ? data['code'] : null;
+
+    return code is String ? code : throw _incomplete;
+  }
+
+  Future<void> cancelInvite(int id) => guardApi(() => _api.delete<void>('/me/seats/invites/$id'));
+
+  Future<void> removeSeat(int id) => guardApi(() => _api.delete<void>('/me/seats/$id'));
+
+  Future<void> redeem(String code) => guardApi(() => _api.post<void>('/me/seats/redeem', data: {'code': code}));
+
+  Future<Paged<OrderItem>> orders({int page = 1}) async {
+    final body = await _get('/orders', {'page': page});
+
+    return Paged.fromBody(body, listOf(body['data'], OrderItem.tryParse), page: page);
+  }
+
+  Future<void> requestRefund(int orderId, String reason) =>
+      guardApi(() => _api.post<void>('/orders/$orderId/refund', data: {'reason': reason}));
+
+  Future<List<LeaderboardRow>> leaderboard({required bool isThisWeek}) async {
+    final body = await _get('/leaderboard', {'period': isThisWeek ? 'week' : 'all'});
+
+    return listOf(body['data'], LeaderboardRow.tryParse);
+  }
+
+  Future<void> showOnLeaderboard({required bool isShown}) =>
+      guardApi(() => _api.put<void>('/me/leaderboard', data: {'show_on_leaderboard': isShown}));
+
+  Future<Paged<NotificationItem>> notifications({int page = 1}) async {
+    final body = await _get('/notifications', {'page': page});
+
+    return Paged.fromBody(body, listOf(body['data'], NotificationItem.tryParse), page: page);
+  }
+
+  Future<void> markRead(int id) => guardApi(() => _api.post<void>('/notifications/$id/read'));
+
+  Future<List<FaqItem>> faqs() async => listOf((await _get('/faqs'))['data'], FaqItem.tryParse);
+
+  Future<({String title, String html})> page(String slug) async {
+    final data = (await _get('/pages/${Uri.encodeComponent(slug)}'))['data'];
+    final title = data is Map ? data['title'] : null;
+    final html = data is Map ? data['body'] : null;
+
+    return title is String && html is String ? (title: title, html: html) : throw _incomplete;
+  }
+
+  Future<Paged<BlockedUser>> blocks({int page = 1}) async {
+    final body = await _get('/blocks', {'page': page});
+
+    return Paged.fromBody(body, listOf(body['data'], BlockedUser.tryParse), page: page);
+  }
+
+  Future<void> unblock(int id) => guardApi(() => _api.delete<void>('/blocks/$id'));
+}
