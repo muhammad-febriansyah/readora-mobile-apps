@@ -317,6 +317,12 @@ class AssistantChatController extends GetxController {
 
     try {
       await _repository.delete(id);
+
+      // The reader may have left already; going back again would close the page behind.
+      if (isClosed) {
+        return;
+      }
+
       AppToast.success('Ruang dihapus'.tr);
       Get.back<void>();
     } on ApiException catch (exception) {

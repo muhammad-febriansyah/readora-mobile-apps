@@ -329,6 +329,8 @@ class _Marker extends StatelessWidget {
       final highlights = controller.highlights;
       final chapter = controller.chapter;
       final count = chapter == null ? 0 : highlights.of(chapter.id).length;
+      // Read here: the layout builder below runs outside this Obx.
+      final selectedColor = highlights.color.value;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -352,38 +354,54 @@ class _Marker extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            spacing: 10,
-            children: [
-              for (final color in HighlightColor.values)
-                Semantics(
-                  button: true,
-                  selected: highlights.color.value == color,
-                  label: color.label.tr,
-                  child: Tooltip(
-                    message: color.label.tr,
-                    excludeFromSemantics: true,
-                    child: GestureDetector(
-                      onTap: () => highlights.color.value = color,
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color.fill,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: color.ink, width: highlights.color.value == color ? 2.5 : 1),
+          // The button moves under the colors when they leave it too little room.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final colors = <Widget>[
+                for (final color in HighlightColor.values)
+                  Semantics(
+                    button: true,
+                    selected: selectedColor == color,
+                    label: color.label.tr,
+                    child: Tooltip(
+                      message: color.label.tr,
+                      excludeFromSemantics: true,
+                      child: GestureDetector(
+                        onTap: () => highlights.color.value = color,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: color.fill,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: color.ink, width: selectedColor == color ? 2.5 : 1),
+                          ),
+                          child: selectedColor == color ? Icon(Icons.check_rounded, size: 20, color: color.ink) : null,
                         ),
-                        child: highlights.color.value == color
-                            ? Icon(Icons.check_rounded, size: 20, color: color.ink)
-                            : null,
                       ),
                     ),
                   ),
-                ),
-              Expanded(
-                child: AppButton(label: 'Selesai'.tr, onPressed: highlights.reset),
-              ),
-            ],
+              ];
+              final done = AppButton(label: 'Selesai'.tr, isExpanded: true, onPressed: highlights.reset);
+              final isTight = constraints.maxWidth - 216 < 90 * MediaQuery.textScalerOf(context).scale(1);
+
+              return isTight
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: colors),
+                        done,
+                      ],
+                    )
+                  : Row(
+                      spacing: 10,
+                      children: [
+                        ...colors,
+                        Expanded(child: done),
+                      ],
+                    );
+            },
           ),
         ],
       );

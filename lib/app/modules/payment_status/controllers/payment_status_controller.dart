@@ -34,6 +34,7 @@ class PaymentStatusController extends GetxController {
   Timer? _clock;
   Timer? _poll;
   bool _hasChecked = false;
+  bool _isRequesting = false;
 
   /// SingaPay may already cover the app when this page opens.
   bool _isInFront = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -76,11 +77,16 @@ class PaymentStatusController extends GetxController {
   }
 
   Future<void> check({bool isQuiet = false}) async {
-    if (isChecking.value) {
+    // A tap during a quiet poll still shows the spinner, but never starts a second request.
+    if (!isQuiet) {
+      isChecking.value = true;
+    }
+
+    if (_isRequesting) {
       return;
     }
 
-    isChecking.value = !isQuiet;
+    _isRequesting = true;
 
     try {
       final loaded = await _repository.order(id);
@@ -111,6 +117,8 @@ class PaymentStatusController extends GetxController {
         error.value = exception.message;
       }
     } finally {
+      _isRequesting = false;
+
       if (!isClosed) {
         isChecking.value = false;
       }

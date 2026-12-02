@@ -94,22 +94,20 @@ class _Entry extends StatelessWidget {
                     style: muted,
                   ),
                   if (entry.note case final note?) Text(note, style: muted),
+                  // Under the title, where a long status has room to wrap.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: AppBadge(label: label, variant: variant),
+                  ),
                 ],
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 4,
-              children: [
-                Text(
-                  '$sign${Rupiah.format(entry.amount)}',
-                  style: text.titleSmall?.copyWith(
-                    decoration: isCancelled ? TextDecoration.lineThrough : null,
-                    color: isCancelled ? AppColors.mutedForeground : null,
-                  ),
-                ),
-                AppBadge(label: label, variant: variant),
-              ],
+            Text(
+              '$sign${Rupiah.format(entry.amount)}',
+              style: text.titleSmall?.copyWith(
+                decoration: isCancelled ? TextDecoration.lineThrough : null,
+                color: isCancelled ? AppColors.mutedForeground : null,
+              ),
             ),
           ],
         ),

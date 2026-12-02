@@ -153,14 +153,18 @@ class _ChapterLine extends StatelessWidget {
               ),
             ),
             if (controller.isPlayingThis && controller.isAudioElsewhere)
-              _Pill(
-                icon: Iconsax.volume_high,
-                label: 'Ke bab yang diputar'.tr,
-                color: paper.accent,
-                onTap: controller.goToAudio,
+              Flexible(
+                child: _Pill(
+                  icon: Iconsax.volume_high,
+                  label: 'Ke bab yang diputar'.tr,
+                  color: paper.accent,
+                  onTap: controller.goToAudio,
+                ),
               )
             else if (isHere)
-              _Pill(icon: Iconsax.volume_high, label: 'Sedang diputar'.tr, color: paper.accent)
+              Flexible(
+                child: _Pill(icon: Iconsax.volume_high, label: 'Sedang diputar'.tr, color: paper.accent),
+              )
             else
               Text(
                 '@minutes menit'.trParams({'minutes': '${summary.minutesOf(chapter)}'}),
@@ -196,9 +200,13 @@ class _Pill extends StatelessWidget {
             spacing: 6,
             children: [
               Icon(icon, size: 14, color: color),
-              Text(
-                label,
-                style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+                ),
               ),
             ],
           ),

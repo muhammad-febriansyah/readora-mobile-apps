@@ -45,7 +45,8 @@ class ReaderFinish extends StatelessWidget {
                       top: -_overscroll,
                       left: 0,
                       right: 0,
-                      height: _overscroll + statusBar + 270,
+                      // Taller with large text, so the white title never lands on the light background.
+                      height: _overscroll + statusBar + 270 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
                       child: const AppGreenBackdrop(),
                     ),
                     Padding(

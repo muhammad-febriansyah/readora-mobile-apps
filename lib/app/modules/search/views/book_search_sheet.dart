@@ -11,10 +11,12 @@ import 'book_search_panel.dart';
 
 /// The book search in a sheet over the current page. Closes when a book opens.
 abstract final class BookSearchSheet {
-  static const _tag = 'book-search-sheet';
+  /// Each sheet gets its own controller, so closing one never removes the next one's.
+  static int _opened = 0;
 
   static Future<void> show({List<BookItem> suggestions = const []}) async {
-    final controller = Get.put(SearchController(BookRepository(Get.find()), Get.find()), tag: _tag);
+    final tag = 'book-search-sheet-${_opened++}';
+    final controller = Get.put(SearchController(BookRepository(Get.find()), Get.find()), tag: tag);
 
     final book = await AppSheet.showTall<BookItem>(
       title: 'Cari buku'.tr,
@@ -27,8 +29,8 @@ abstract final class BookSearchSheet {
 
     // The sheet is still drawn while it slides away.
     Future<void>.delayed(const Duration(milliseconds: 500), () {
-      if (Get.isRegistered<SearchController>(tag: _tag) && Get.find<SearchController>(tag: _tag) == controller) {
-        Get.delete<SearchController>(tag: _tag);
+      if (Get.isRegistered<SearchController>(tag: tag)) {
+        Get.delete<SearchController>(tag: tag);
       }
     });
 

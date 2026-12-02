@@ -163,6 +163,7 @@ class _Header extends StatelessWidget {
     final white = AppColors.onPrimary;
     final book = controller.book;
     final sections = deepDive.sections;
+    final selected = controller.index.value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -219,49 +220,48 @@ class _Header extends StatelessWidget {
         const SizedBox(height: 16),
         SizedBox(
           height: 40,
-          child: Obx(
-            () => ListView.separated(
-              // Keeps its place when the page is rebuilt for another section.
-              key: const PageStorageKey('deep-dive-sections'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: sections.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, position) {
-                final isSelected = position == controller.index.value;
+          // The page rebuilds for every section, so the strip reads the index directly.
+          child: ListView.separated(
+            // Keeps its place when the page is rebuilt for another section.
+            key: const PageStorageKey('deep-dive-sections'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: sections.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, position) {
+              final isSelected = position == selected;
 
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  child: Material(
-                    color: isSelected ? AppColors.card : white.withValues(alpha: 0.14),
-                    shape: const StadiumBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => controller.show(position),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 180),
-                            child: Text(
-                              sections[position].title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: isSelected ? AppColors.primary : white,
-                              ),
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                child: Material(
+                  color: isSelected ? AppColors.card : white.withValues(alpha: 0.14),
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => controller.show(position),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Text(
+                            sections[position].title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: isSelected ? AppColors.primary : white,
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
         const SizedBox(height: 18),

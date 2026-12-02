@@ -223,23 +223,31 @@ class _PayBar extends StatelessWidget {
         () => Row(
           spacing: 14,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Total'.tr, style: text.bodySmall?.copyWith(color: AppColors.mutedForeground)),
-                Text(
-                  Rupiah.format(controller.total),
-                  style: GoogleFonts.poppins(
-                    fontSize: 19,
-                    height: 1.25,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.foreground,
+            // Like the plans page: a large total shrinks instead of squeezing the button.
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Total'.tr, style: text.bodySmall?.copyWith(color: AppColors.mutedForeground)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      Rupiah.format(controller.total),
+                      style: GoogleFonts.poppins(
+                        fontSize: 19,
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.foreground,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             Expanded(
+              flex: 2,
               child: AppButton(
                 label: 'Bayar'.tr,
                 icon: Iconsax.lock_1,

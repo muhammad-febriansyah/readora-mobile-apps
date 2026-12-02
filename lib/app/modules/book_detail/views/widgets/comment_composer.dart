@@ -198,13 +198,19 @@ class _ComposerState extends State<_Composer> {
           ),
           const SizedBox(height: 12),
           if (_photos.isNotEmpty) ...[
-            Row(
-              spacing: 14,
-              children: [
-                for (final photo in _photos)
-                  _Thumb(photo: photo, onRemove: _isSending ? null : () => setState(() => _photos.remove(photo))),
-                if (_photos.length < _maxPhotos) _AddPhoto(onTap: () => _pick(ImageSource.gallery)),
-              ],
+            // Three 92 dp tiles are wider than a 320 dp phone; they shrink a little there.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 14,
+                children: [
+                  for (final photo in _photos)
+                    _Thumb(photo: photo, onRemove: _isSending ? null : () => setState(() => _photos.remove(photo))),
+                  if (_photos.length < _maxPhotos) _AddPhoto(onTap: () => _pick(ImageSource.gallery)),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
           ],

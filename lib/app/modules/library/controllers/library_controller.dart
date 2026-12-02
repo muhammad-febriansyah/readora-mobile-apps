@@ -96,6 +96,8 @@ class LibraryController extends GetxController {
 
   Future<String?> _fetch() async {
     final request = ++_lastRequest;
+    // A page that was still loading is dropped, so its spinner must go too.
+    isLoadingMore.value = false;
     final target = shelf.value;
 
     try {

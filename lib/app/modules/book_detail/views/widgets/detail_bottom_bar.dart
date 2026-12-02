@@ -89,13 +89,7 @@ class _Actions extends StatelessWidget {
         return read;
       }
 
-      return Row(
-        spacing: 12,
-        children: [
-          Expanded(flex: 4, child: read),
-          Expanded(flex: detail.canReadFull ? 3 : 4, child: second),
-        ],
-      );
+      return AppButtonPair(first: read, second: second, secondFlex: detail.canReadFull ? 3 : 4);
     });
   }
 }

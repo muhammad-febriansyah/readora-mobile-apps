@@ -242,9 +242,16 @@ class _Step extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(value, style: text.titleSmall),
+            // A big amount with large text shrinks instead of pushing the row off the screen.
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topRight,
+                  child: Text(value, style: text.titleSmall),
+                ),
+              ),
             ),
           ],
         ),

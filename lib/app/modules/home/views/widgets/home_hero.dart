@@ -214,31 +214,22 @@ class _ActiveBook extends StatelessWidget {
           if (reading == null)
             AppButton(label: 'Lihat buku'.tr, icon: Iconsax.book_1, isExpanded: true, onPressed: onOpen)
           else
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: AppButton(
-                    label: item.canReadFull
-                        ? 'Baca @minutes menit'.trParams({'minutes': '${reading.minutes}'})
-                        : 'Baca preview'.tr,
-                    icon: Iconsax.book_1,
-                    isExpanded: true,
-                    onPressed: onRead,
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: AppButton(
-                    label: 'Dengar'.tr,
-                    icon: Iconsax.headphone,
-                    variant: AppButtonVariant.outline,
-                    isExpanded: true,
-                    onPressed: onListen,
-                  ),
-                ),
-              ],
+            AppButtonPair(
+              first: AppButton(
+                label: item.canReadFull
+                    ? 'Baca @minutes menit'.trParams({'minutes': '${reading.minutes}'})
+                    : 'Baca preview'.tr,
+                icon: Iconsax.book_1,
+                isExpanded: true,
+                onPressed: onRead,
+              ),
+              second: AppButton(
+                label: 'Dengar'.tr,
+                icon: Iconsax.headphone,
+                variant: AppButtonVariant.outline,
+                isExpanded: true,
+                onPressed: onListen,
+              ),
             ),
         ],
       ),

@@ -112,21 +112,24 @@ class _Field extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 7),
-        Text(
-          '$left ${'Libbi bisa keliru, cek lagi isi bukunya.'.tr}',
-          textAlign: TextAlign.center,
-          style: text.labelSmall?.copyWith(color: AppColors.mutedForeground),
-        ),
-        // Once the free messages are used, the tokens are what is left.
-        if (usage.remainingToday == 0)
-          AppButton(
-            label: 'Lihat token Libbi'.tr,
-            icon: Iconsax.coin,
-            variant: AppButtonVariant.link,
-            size: AppButtonSize.sm,
-            onPressed: controller.openTokens,
+        // The note waits until the keyboard closes, to leave room for the message.
+        if (MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+          const SizedBox(height: 7),
+          Text(
+            '$left ${'Libbi bisa keliru, cek lagi isi bukunya.'.tr}',
+            textAlign: TextAlign.center,
+            style: text.labelSmall?.copyWith(color: AppColors.mutedForeground),
           ),
+          // Once the free messages are used, the tokens are what is left.
+          if (usage.remainingToday == 0)
+            AppButton(
+              label: 'Lihat token Libbi'.tr,
+              icon: Iconsax.coin,
+              variant: AppButtonVariant.link,
+              size: AppButtonSize.sm,
+              onPressed: controller.openTokens,
+            ),
+        ],
       ],
     );
   }

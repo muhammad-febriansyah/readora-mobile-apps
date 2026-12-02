@@ -80,6 +80,7 @@ const msTexts = <String, String>{
   'Dengar': 'Dengar',
   'Lihat semua @title': 'Lihat semua @title',
   'Semua': 'Semua',
+  'Lihat semua': 'Lihat semua',
   'Lanjutkan @title, @percent persen, sisa @minutes menit': 'Teruskan @title, @percent peratus, tinggal @minutes minit',
   'Sisa @minutes menit': 'Tinggal @minutes minit',
   'Mau rekomendasi yang lebih pas?': 'Mahu cadangan yang lebih sesuai?',

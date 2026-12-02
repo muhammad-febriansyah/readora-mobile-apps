@@ -127,11 +127,14 @@ class _Calendar extends StatelessWidget {
           for (var row = 0; row * 7 < offset + month.daysInMonth; row++)
             Padding(
               padding: const EdgeInsets.only(bottom: _gap),
-              child: Row(
-                spacing: _gap,
-                children: [
-                  for (var column = 0; column < 7; column++) Expanded(child: _cell(row * 7 + column - offset + 1)),
-                ],
+              // Its own Obx, so the outline follows the day that was tapped.
+              child: Obx(
+                () => Row(
+                  spacing: _gap,
+                  children: [
+                    for (var column = 0; column < 7; column++) Expanded(child: _cell(row * 7 + column - offset + 1)),
+                  ],
+                ),
               ),
             ),
           const SizedBox(height: 8),

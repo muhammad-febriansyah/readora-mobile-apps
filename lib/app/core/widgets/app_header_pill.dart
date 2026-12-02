@@ -35,13 +35,17 @@ class AppHeaderPill extends StatelessWidget {
               spacing: 7,
               children: [
                 if (icon != null) Icon(icon, size: 17, color: color),
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
+                // Shortens a long label on a narrow phone or with large text.
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      color: color,
+                    ),
                   ),
                 ),
               ],

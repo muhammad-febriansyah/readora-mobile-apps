@@ -54,7 +54,7 @@ class AppBookRow extends StatelessWidget {
                   child: Semantics(
                     label: 'Lihat semua @title'.trParams({'title': title}),
                     excludeSemantics: true,
-                    child: Text('Semua'.tr),
+                    child: Text('Lihat semua'.tr),
                   ),
                 )
               else

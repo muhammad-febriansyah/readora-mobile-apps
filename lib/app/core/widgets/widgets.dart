@@ -8,6 +8,7 @@ export 'app_book_row.dart';
 export 'app_book_tile.dart';
 export 'app_bottom_nav.dart';
 export 'app_button.dart';
+export 'app_button_pair.dart';
 export 'app_card.dart';
 export 'app_choice_card.dart';
 export 'app_cover.dart';

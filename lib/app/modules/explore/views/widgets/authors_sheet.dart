@@ -84,8 +84,11 @@ class _AuthorsState extends State<_Authors> {
     final error = _controller.error.value;
     final bottom = MediaQuery.paddingOf(context).bottom + MediaQuery.viewInsetsOf(context).bottom + 24;
 
+    // Scrolls, so large text on a short phone never cuts the message off.
     if (list == null && error != null) {
-      return AppLoadError(message: error, onRetry: _controller.load);
+      return SingleChildScrollView(
+        child: AppLoadError(message: error, onRetry: _controller.load),
+      );
     }
 
     if (list == null) {
@@ -96,7 +99,9 @@ class _AuthorsState extends State<_Authors> {
     }
 
     if (list.items.isEmpty) {
-      return AppEmptyState(icon: Iconsax.user, title: 'Penulis tidak ditemukan'.tr);
+      return SingleChildScrollView(
+        child: AppEmptyState(icon: Iconsax.user, title: 'Penulis tidak ditemukan'.tr),
+      );
     }
 
     return NotificationListener<ScrollNotification>(

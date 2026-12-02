@@ -85,18 +85,21 @@ class _OrderTile extends StatelessWidget {
                 ],
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 4,
-              children: [
-                Text(Rupiah.format(order.total), style: text.titleSmall),
-                AppBadge(
-                  label: order.refundStatus == null
-                      ? OrderLabels.status(order.status)
-                      : OrderLabels.refund(order.refundStatus!),
-                  variant: order.refundStatus == null ? OrderLabels.variant(order.status) : AppBadgeVariant.neutral,
-                ),
-              ],
+            // Flexible, so a long status never pushes the row off the screen.
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 4,
+                children: [
+                  Text(Rupiah.format(order.total), style: text.titleSmall),
+                  AppBadge(
+                    label: order.refundStatus == null
+                        ? OrderLabels.status(order.status)
+                        : OrderLabels.refund(order.refundStatus!),
+                    variant: order.refundStatus == null ? OrderLabels.variant(order.status) : AppBadgeVariant.neutral,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

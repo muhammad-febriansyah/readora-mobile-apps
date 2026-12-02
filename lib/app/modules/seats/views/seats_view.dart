@@ -213,15 +213,18 @@ class _Order extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(Rupiah.format(order.total), style: text.titleSmall),
-                  Text(
-                    refund == null ? 'Lunas'.tr : OrderLabels.refund(refund),
-                    style: text.labelMedium?.copyWith(color: AppColors.primary),
-                  ),
-                ],
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(Rupiah.format(order.total), style: text.titleSmall),
+                    Text(
+                      refund == null ? 'Lunas'.tr : OrderLabels.refund(refund),
+                      textAlign: TextAlign.end,
+                      style: text.labelMedium?.copyWith(color: AppColors.primary),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

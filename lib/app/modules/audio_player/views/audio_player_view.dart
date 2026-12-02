@@ -162,15 +162,18 @@ class _Content extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Obx(
-          () => Semantics(
+        Obx(() {
+          // Read every time, so the Obx always listens to something.
+          final chapterIndex = playback.chapterIndex.value;
+
+          return Semantics(
             liveRegion: true,
             child: Column(
               children: [
                 if (hasChapterTimes)
                   Text(
                     'Bab @current dari @total'.trParams({
-                      'current': '${playback.chapterIndex.value + 1}',
+                      'current': '${chapterIndex + 1}',
                       'total': '${summary.chaptersCount}',
                     }),
                     style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primary),
@@ -200,8 +203,8 @@ class _Content extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
+          );
+        }),
         const SizedBox(height: 14),
         PlaybackSlider(controller: controller),
         const SizedBox(height: 10),

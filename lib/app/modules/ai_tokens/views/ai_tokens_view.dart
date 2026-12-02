@@ -172,16 +172,21 @@ class _Ring extends StatelessWidget {
               color: AppColors.primary,
               backgroundColor: AppColors.accent,
             ),
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('$remaining', style: text.headlineMedium?.copyWith(height: 1.1)),
-                  Text(
-                    'dari @limit gratis'.trParams({'limit': '$limit'}),
-                    style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
-                  ),
-                ],
+            // Large text shrinks inside the ring instead of spilling out of it.
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('$remaining', style: text.headlineMedium?.copyWith(height: 1.1)),
+                    Text(
+                      'dari @limit gratis'.trParams({'limit': '$limit'}),
+                      style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

@@ -236,9 +236,13 @@ class _TopicChip extends StatelessWidget {
               spacing: 6,
               children: [
                 Icon(isSelected ? Iconsax.tick_circle : Iconsax.add, size: 17, color: foreground),
-                Text(
-                  category.name,
-                  style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w500, color: foreground),
+                Flexible(
+                  child: Text(
+                    category.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w500, color: foreground),
+                  ),
                 ),
               ],
             ),

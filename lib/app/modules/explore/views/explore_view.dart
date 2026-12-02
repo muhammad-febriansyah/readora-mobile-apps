@@ -88,7 +88,7 @@ class ExploreView extends GetView<ExploreController> {
     if (data.authors.isNotEmpty) ...[
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 12, 4),
-        child: AppSectionTitle(title: 'Penulis'.tr, action: 'Semua'.tr, onAction: controller.openAuthors),
+        child: AppSectionTitle(title: 'Penulis'.tr, action: 'Lihat semua'.tr, onAction: controller.openAuthors),
       ),
       _Authors(authors: data.authors, onTap: controller.openAuthor),
     ],

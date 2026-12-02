@@ -119,7 +119,8 @@ class RoomHeader extends StatelessWidget {
           ),
           if (quiz != null)
             _QuizProgress(quiz: quiz)
-          else if (chapters.isNotEmpty)
+          // Hidden while typing, so a long message keeps room above the keyboard.
+          else if (chapters.isNotEmpty && MediaQuery.viewInsetsOf(context).bottom == 0)
             _Chapters(controller: controller, chapters: chapters)
           else
             const SizedBox(height: 16),

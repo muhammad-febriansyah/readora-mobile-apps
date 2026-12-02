@@ -90,9 +90,12 @@ class PlaybackControls extends StatelessWidget {
   final PlaybackService playback;
   final bool hasChapters;
 
+  /// Four 48 dp controls and the 70 dp play button, or two controls without chapters.
+  double get _neededWidth => (hasChapters ? 4 : 2) * 48 + 70 + (hasChapters ? 24 : 12);
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         if (hasChapters) _Control(Iconsax.previous, 'Bab sebelumnya'.tr, playback.previousChapter, 26),
@@ -101,6 +104,16 @@ class PlaybackControls extends StatelessWidget {
         _Control(Iconsax.forward_15_seconds, 'Maju 15 detik'.tr, playback.forward, 30),
         if (hasChapters) _Control(Iconsax.next, 'Bab berikutnya'.tr, playback.nextChapter, 26),
       ],
+    );
+
+    // A narrow phone shrinks the whole row a little instead of cutting it off.
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth >= _neededWidth
+          ? row
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: _neededWidth, child: row),
+            ),
     );
   }
 }

@@ -176,11 +176,14 @@ class _Chart extends StatelessWidget {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.only(right: 10),
-          child: ActivityBars(
-            start: week.start,
-            seconds: week.seconds,
-            selected: controller.selectedBar.value,
-            onSelect: (index) => controller.selectedBar.value = index,
+          // Its own Obx: this widget is built outside the tab's Obx, which would not see a tap.
+          child: Obx(
+            () => ActivityBars(
+              start: week.start,
+              seconds: week.seconds,
+              selected: controller.selectedBar.value,
+              onSelect: (index) => controller.selectedBar.value = index,
+            ),
           ),
         ),
         if (week.totalSeconds == 0)
