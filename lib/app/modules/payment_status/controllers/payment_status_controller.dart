@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/payment_page.dart';
@@ -89,9 +91,16 @@ class PaymentStatusController extends GetxController {
 
       // A free order is paid before this page opens, so the first check counts too.
       final wasPaid = _hasChecked && order.value?.status == PaymentOrderStatus.paid;
+      final wasPending = order.value?.status == PaymentOrderStatus.pending;
       _hasChecked = true;
       order.value = loaded;
       error.value = null;
+
+      // On an iPhone the SingaPay page stays open over this one while the app keeps checking,
+      // so it closes as soon as the order is settled. Android brings the app back by itself.
+      if (wasPending && loaded.status != PaymentOrderStatus.pending && Platform.isIOS) {
+        unawaited(closeInAppWebView());
+      }
 
       if (loaded.status == PaymentOrderStatus.paid && !wasPaid) {
         // The membership shows everywhere at once.
