@@ -30,6 +30,7 @@ class AppButton extends StatelessWidget {
     this.leading,
     this.isLoading = false,
     this.isExpanded = false,
+    this.color,
   });
 
   final String label;
@@ -43,17 +44,20 @@ class AppButton extends StatelessWidget {
   final bool isLoading;
   final bool isExpanded;
 
+  /// Replaces the green of primary and link buttons, for a page with its own color.
+  final Color? color;
+
   bool get _hasShadow => variant != AppButtonVariant.ghost && variant != AppButtonVariant.link;
 
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (variant) {
-      AppButtonVariant.primary => (AppColors.primary, AppColors.onPrimary),
+      AppButtonVariant.primary => (color ?? AppColors.primary, AppColors.onPrimary),
       AppButtonVariant.secondary => (AppColors.secondary, AppColors.onSecondary),
       AppButtonVariant.outline => (AppColors.background, AppColors.foreground),
       AppButtonVariant.ghost => (Colors.transparent, AppColors.foreground),
       AppButtonVariant.destructive => (AppColors.destructive, AppColors.onPrimary),
-      AppButtonVariant.link => (Colors.transparent, AppColors.primary),
+      AppButtonVariant.link => (Colors.transparent, color ?? AppColors.primary),
     };
     final isEnabled = onPressed != null && !isLoading;
 

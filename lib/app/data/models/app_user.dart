@@ -8,6 +8,8 @@ class AppUser {
     this.isEmailVerified = false,
     this.hasAcceptedCommunityRules = false,
     this.membershipName,
+    this.membershipEndsAt,
+
     this.phone,
     this.address,
   });
@@ -36,6 +38,7 @@ class AppUser {
       isEmailVerified: json['is_email_verified'] == true,
       hasAcceptedCommunityRules: json['has_accepted_community_rules'] == true,
       membershipName: planName is String ? planName : null,
+      membershipEndsAt: membership is Map ? DateTime.tryParse('${membership['ends_at']}')?.toLocal() : null,
       phone: phone is String ? phone : null,
       address: address is String ? address : null,
     );
@@ -52,6 +55,10 @@ class AppUser {
 
   /// Null when the reader has no active membership.
   final String? membershipName;
+
+  /// Null for a membership that never ends, or none.
+  final DateTime? membershipEndsAt;
+
   final String? phone;
   final String? address;
 }

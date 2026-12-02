@@ -1044,4 +1044,16 @@ const msTexts = <String, String>{
   'Lebih dalam dari ringkasannya': 'Lebih mendalam daripada ringkasannya',
   'Buka dengan token': 'Buka dengan token',
   'Ditahan, ada refund': 'Ditahan, ada bayaran balik',
+  'Menunggu pembayaranmu': 'Menunggu pembayaran anda',
+  'Selesaikan di halaman SingaPay. Status di sini berubah sendiri.':
+      'Selesaikan di halaman SingaPay. Status di sini berubah sendiri.',
+  'Token sudah masuk': 'Token sudah masuk',
+  'Selamat, kamu anggota!': 'Tahniah, anda ahli sekarang!',
+  '@plan aktif sampai @date. Semua ringkasan, audio, dan Libbi sudah terbuka.':
+      '@plan aktif sehingga @date. Semua ringkasan, audio, dan Libbi sudah dibuka.',
+  'Tidak ada yang berubah di akunmu. Coba lagi, atau pakai cara bayar lain.':
+      'Tiada apa yang berubah pada akaun anda. Cuba lagi, atau guna cara bayar lain.',
+  'Sebelum @date, @time': 'Sebelum @date, @time',
+  'Coba bayar lagi': 'Cuba bayar semula',
+  'Hubungi bantuan': 'Hubungi bantuan',
 };

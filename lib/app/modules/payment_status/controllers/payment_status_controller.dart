@@ -138,4 +138,9 @@ class PaymentStatusController extends GetxController {
   }
 
   void close() => Get.back<void>();
+
+  void openHelp() => Get.toNamed<void>(Routes.FAQ);
+
+  /// When the new membership ends, from the account loaded after payment.
+  DateTime? get membershipEndsAt => _auth.user.value?.membershipEndsAt;
 }

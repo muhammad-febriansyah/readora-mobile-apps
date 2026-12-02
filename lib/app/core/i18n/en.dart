@@ -1041,4 +1041,16 @@ const enTexts = <String, String>{
   'Lebih dalam dari ringkasannya': 'Deeper than the summary',
   'Buka dengan token': 'Open with tokens',
   'Ditahan, ada refund': 'Held, refund requested',
+  'Menunggu pembayaranmu': 'Waiting for your payment',
+  'Selesaikan di halaman SingaPay. Status di sini berubah sendiri.':
+      'Finish on the SingaPay page. This status updates on its own.',
+  'Token sudah masuk': 'Tokens added',
+  'Selamat, kamu anggota!': 'Welcome, you are a member!',
+  '@plan aktif sampai @date. Semua ringkasan, audio, dan Libbi sudah terbuka.':
+      '@plan is active until @date. All summaries, audio, and Libbi are open.',
+  'Tidak ada yang berubah di akunmu. Coba lagi, atau pakai cara bayar lain.':
+      'Nothing changed on your account. Try again, or use another way to pay.',
+  'Sebelum @date, @time': 'Before @date, @time',
+  'Coba bayar lagi': 'Try paying again',
+  'Hubungi bantuan': 'Contact support',
 };
