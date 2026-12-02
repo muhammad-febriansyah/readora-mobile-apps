@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/auth_service.dart';
@@ -30,8 +29,8 @@ class PlansController extends GetxController {
   /// The coupon of each plan, since the discount depends on the price.
   final coupons = <String, CouponPrice>{}.obs;
 
-  /// Made once the plans are known, so it can start at the best offer.
-  PageController? pages;
+  /// The first load picks the best offer; later loads keep the reader's choice.
+  bool _hasChosen = false;
 
   MembershipPlan? get plan => plans.value?.elementAtOrNull(index.value);
 
@@ -51,7 +50,6 @@ class PlansController extends GetxController {
   @override
   void onClose() {
     _languageWorker.dispose();
-    pages?.dispose();
     super.onClose();
   }
 
@@ -85,10 +83,10 @@ class PlansController extends GetxController {
         return null;
       }
 
-      if (pages == null) {
+      if (!_hasChosen) {
         final best = loaded.fold<int>(0, (best, plan) => plan.savingPercent > best ? plan.savingPercent : best);
         index.value = best == 0 ? 0 : loaded.indexWhere((plan) => plan.savingPercent == best);
-        pages = PageController(initialPage: index.value, viewportFraction: 0.82);
+        _hasChosen = true;
       } else if (index.value >= loaded.length) {
         index.value = 0;
       }
