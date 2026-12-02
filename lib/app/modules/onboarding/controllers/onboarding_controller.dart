@@ -4,37 +4,35 @@ import 'package:get/get.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../routes/app_pages.dart';
 
+/// One onboarding page. The view draws the picture that belongs to [art].
 class OnboardingStep {
-  const OnboardingStep({required this.image, required this.imageLabel, required this.title, required this.description});
+  const OnboardingStep({required this.art, required this.title, required this.description});
 
-  final String image;
-
-  final String imageLabel;
+  final OnboardingArt art;
   final String title;
   final String description;
 }
+
+enum OnboardingArt { covers, audio, assistant }
 
 class OnboardingController extends GetxController {
   OnboardingController(this._preferences);
 
   static const steps = [
     OnboardingStep(
-      image: 'assets/images/onboarding_1.webp',
-      imageLabel: 'Seseorang berpikir: bingung mau baca apa?',
-      title: 'Banyak buku, sedikit waktu?',
-      description: 'Ringkasan singkat membantumu tahu buku mana yang cocok sebelum mulai membaca.',
+      art: OnboardingArt.covers,
+      title: 'Inti buku dalam 15 menit',
+      description: 'Ringkasan padat dari buku pilihan, ditulis ulang supaya mudah dipahami.',
     ),
     OnboardingStep(
-      image: 'assets/images/onboarding_2.webp',
-      imageLabel: 'Seseorang menemukan buku lewat ponsel',
-      title: 'Temukan ringkasan yang pas',
-      description: 'Cari lewat topik atau penulis, lalu pilih durasi yang sesuai dengan waktumu.',
-    ),
-    OnboardingStep(
-      image: 'assets/images/onboarding_3.webp',
-      imageLabel: 'Seseorang membaca buku dengan santai',
+      art: OnboardingArt.audio,
       title: 'Baca atau dengarkan',
-      description: 'Simpan buku, lanjutkan bacaan terakhir, dan jaga kebiasaan membacamu setiap hari.',
+      description: 'Putar versi audio saat di jalan, lalu lanjutkan dari bagian terakhir kapan saja.',
+    ),
+    OnboardingStep(
+      art: OnboardingArt.assistant,
+      title: 'Tanya Libbi, simpan yang penting',
+      description: 'Libbi menjelaskan isi buku. Sorotan dan catatanmu tersimpan rapi di Koleksi.',
     ),
   ];
 

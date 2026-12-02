@@ -71,7 +71,7 @@ class _Reading extends StatelessWidget {
       return AppGreenPage(
         // A new section starts at its top.
         key: ValueKey(index),
-        greenHeight: 290,
+        greenHeight: 300,
         header: _Header(controller: controller, deepDive: deepDive),
         bottomBar: AppBottomBar(
           child: Row(
@@ -106,40 +106,7 @@ class _Reading extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Bagian @current dari @total'.trParams({
-                        'current': '${index + 1}',
-                        'total': '${sections.length}',
-                      }),
-                      style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: paper.accent),
-                    ),
-                    const SizedBox(height: 4),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        section.title,
-                        style: settings.bold(
-                          style.copyWith(fontSize: settings.size.value + 7, height: 1.25, letterSpacing: -0.3),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     HtmlBlocks(blocks: section.blocks, style: style, boldOf: settings.bold, accent: paper.accent),
-                    const SizedBox(height: 4),
-                    SelectionContainer.disabled(
-                      child: Row(
-                        spacing: 6,
-                        children: [
-                          Icon(Iconsax.magic_star, size: 15, color: paper.muted),
-                          Expanded(
-                            child: Text(
-                              'Ditulis AI, diterbitkan Readora'.tr,
-                              style: GoogleFonts.poppins(fontSize: 12, color: paper.muted),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -217,55 +184,88 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 40,
-          // The page rebuilds for every section, so the strip reads the index directly.
-          child: ListView.separated(
-            // Keeps its place when the page is rebuilt for another section.
-            key: const PageStorageKey('deep-dive-sections'),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: sections.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, position) {
-              final isSelected = position == selected;
+        _SectionStepper(controller: controller, sections: sections, selected: selected),
+      ],
+    );
+  }
+}
 
-              return Semantics(
-                button: true,
-                selected: isSelected,
-                child: Material(
-                  color: isSelected ? AppColors.card : white.withValues(alpha: 0.14),
-                  shape: const StadiumBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => controller.show(position),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 180),
-                          child: Text(
-                            sections[position].title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: isSelected ? AppColors.primary : white,
+/// Arrows around the current section's title, and a dot for each section.
+class _SectionStepper extends StatelessWidget {
+  const _SectionStepper({required this.controller, required this.sections, required this.selected});
+
+  final DeepDiveController controller;
+  final List<DeepDiveSection> sections;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    const white = AppColors.onPrimary;
+    final text = Theme.of(context).textTheme;
+    final isFirst = selected == 0;
+    final isLast = selected >= sections.length - 1;
+
+    Widget arrow(IconData icon, String tooltip, VoidCallback? onTap) => Opacity(
+      opacity: onTap == null ? 0.35 : 1,
+      child: AppRoundButton(
+        tooltip: tooltip,
+        onTap: onTap ?? () {},
+        child: Icon(icon, size: 20, color: white),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+      child: Row(
+        spacing: 10,
+        children: [
+          arrow(Iconsax.arrow_left_2, 'Bagian sebelumnya'.tr, isFirst ? null : controller.previous),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  'Bagian @current dari @total'.trParams({'current': '${selected + 1}', 'total': '${sections.length}'}),
+                  style: text.bodySmall?.copyWith(color: white.withValues(alpha: 0.8)),
+                ),
+                const SizedBox(height: 2),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    sections[selected].title,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium?.copyWith(color: white),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 6,
+                    children: [
+                      for (var index = 0; index < sections.length; index++)
+                        GestureDetector(
+                          onTap: () => controller.show(index),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: index == selected ? 18 : 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: index == selected ? white : white.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(9),
                             ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
-              );
-            },
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-      ],
+          arrow(Iconsax.arrow_right_3, 'Bagian berikutnya'.tr, isLast ? null : controller.next),
+        ],
+      ),
     );
   }
 }

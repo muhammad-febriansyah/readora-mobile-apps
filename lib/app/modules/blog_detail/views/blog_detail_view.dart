@@ -117,6 +117,16 @@ class BlogDetailView extends GetView<BlogDetailController> {
                 child: const Icon(Iconsax.arrow_left_2, size: 20, color: AppColors.foreground),
               ),
             ),
+            Positioned(
+              top: top + 6,
+              right: 16,
+              child: AppRoundButton(
+                tooltip: 'Bagikan artikel'.tr,
+                background: AppColors.card,
+                onTap: controller.share,
+                child: const Icon(Iconsax.export_1, size: 20, color: AppColors.foreground),
+              ),
+            ),
           ],
         ),
       ),

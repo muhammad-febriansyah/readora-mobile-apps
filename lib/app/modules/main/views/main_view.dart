@@ -52,7 +52,7 @@ class MainView extends GetView<MainController> {
           tabs: [
             for (final (screen, item) in _tabs)
               PersistentTabConfig(
-                screen: screen,
+                screen: _PlayerSpace(child: screen),
                 item: ItemConfig(icon: Icon(item.activeIcon), title: item.label.tr),
               ),
           ],
@@ -93,11 +93,75 @@ class _PlayingNow extends StatelessWidget {
         left: 16,
         right: 16,
         bottom: max(MediaQuery.viewPaddingOf(context).bottom, 8) + AppBottomNav.height + 8,
-        child: MiniPlayerPill(
-          playback: playback,
-          onOpen: () => Get.toNamed<void>(AppLinks.audioPlayer(slug: summary.book.slug, summaryId: summary.id)),
+        child: _ReportHeight(
+          child: MiniPlayerPill(
+            playback: playback,
+            onOpen: () => Get.toNamed<void>(AppLinks.audioPlayer(slug: summary.book.slug, summaryId: summary.id)),
+          ),
         ),
       );
     });
+  }
+}
+
+/// How much of the bottom the mini player covers, so the end of every tab stays reachable.
+final _playerHeight = ValueNotifier<double>(0);
+
+/// Measures the mini player after each layout; its height follows the text size.
+class _ReportHeight extends StatefulWidget {
+  const _ReportHeight({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ReportHeight> createState() => _ReportHeightState();
+}
+
+class _ReportHeightState extends State<_ReportHeight> {
+  @override
+  void dispose() {
+    _playerHeight.value = 0;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final height = mounted ? context.size?.height : null;
+
+      if (height != null) {
+        // The 8 dp gap between the player and the tab bar.
+        _playerHeight.value = height + 8;
+      }
+    });
+
+    return widget.child;
+  }
+}
+
+/// Adds the mini player to the bottom padding a tab already gets for the tab bar.
+class _PlayerSpace extends StatelessWidget {
+  const _PlayerSpace({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double>(
+      valueListenable: _playerHeight,
+      child: child,
+      builder: (context, extra, child) {
+        if (extra == 0) {
+          return child!;
+        }
+
+        final media = MediaQuery.of(context);
+
+        return MediaQuery(
+          data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom + extra)),
+          child: child!,
+        );
+      },
+    );
   }
 }

@@ -242,8 +242,9 @@ class _Step extends StatelessWidget {
                 ),
               ),
             ),
-            // A big amount with large text shrinks instead of pushing the row off the screen.
-            Flexible(
+            // At most 40% of the width, right next to the edge; a big amount shrinks to fit.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: FittedBox(

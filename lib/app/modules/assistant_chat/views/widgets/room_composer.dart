@@ -9,9 +9,12 @@ import '../../controllers/assistant_chat_controller.dart';
 
 /// Where the reader writes, or the invitation to become a member.
 class RoomComposer extends StatelessWidget {
-  const RoomComposer({super.key, required this.controller});
+  const RoomComposer({super.key, required this.controller, this.isTyping = false});
 
   final AssistantChatController controller;
+
+  /// The keyboard is open; the note under the field waits until it closes.
+  final bool isTyping;
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +48,18 @@ class RoomComposer extends StatelessWidget {
       }
 
       return AppBottomBar(
-        child: _Field(controller: controller, usage: status.usage),
+        child: _Field(controller: controller, usage: status.usage, isTyping: isTyping),
       );
     });
   }
 }
 
 class _Field extends StatelessWidget {
-  const _Field({required this.controller, required this.usage});
+  const _Field({required this.controller, required this.usage, required this.isTyping});
 
   final AssistantChatController controller;
   final LibbiUsage usage;
+  final bool isTyping;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +117,7 @@ class _Field extends StatelessWidget {
           ],
         ),
         // The note waits until the keyboard closes, to leave room for the message.
-        if (MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+        if (!isTyping) ...[
           const SizedBox(height: 7),
           Text(
             '$left ${'Libbi bisa keliru, cek lagi isi bukunya.'.tr}',

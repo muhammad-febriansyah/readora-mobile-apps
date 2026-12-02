@@ -53,7 +53,10 @@ abstract final class AppColors {
   static const skeleton = Color(0xFFE6EFEC);
 
   /// The splash screen. The native launch screens use the same color.
-  static const splash = Color(0xFFECEEF1);
+  static const splash = Color(0xFFFFFFFF);
+
+  /// The default page behind `AppBookPattern` drawings.
+  static const patternBackground = Color(0xFFECEEF1);
   static const splashPattern = Color(0xFFDADEE4);
 
   /// Solid toast surfaces, dark enough for white text to stay readable.

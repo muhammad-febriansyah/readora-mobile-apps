@@ -52,6 +52,9 @@ class _AssistantChatViewState extends State<AssistantChatView> {
 
   @override
   Widget build(BuildContext context) {
+    // Read above the Scaffold, which hides the keyboard from the page below it.
+    final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -76,17 +79,22 @@ class _AssistantChatViewState extends State<AssistantChatView> {
               ),
               Column(
                 children: [
-                  RoomHeader(controller: _controller),
+                  RoomHeader(controller: _controller, isTyping: isTyping),
                   Expanded(
                     child: ClipRRect(
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                      child: ColoredBox(
-                        color: AppColors.background,
-                        child: SizedBox.expand(child: _content(room)),
+                      // A tap on the talk closes the keyboard, so the answer can be read in full.
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                        child: ColoredBox(
+                          color: AppColors.background,
+                          child: SizedBox.expand(child: _content(room)),
+                        ),
                       ),
                     ),
                   ),
-                  RoomComposer(controller: _controller),
+                  RoomComposer(controller: _controller, isTyping: isTyping),
                 ],
               ),
             ],

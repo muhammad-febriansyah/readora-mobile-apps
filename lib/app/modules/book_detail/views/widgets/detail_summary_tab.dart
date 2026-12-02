@@ -1,5 +1,4 @@
-import 'package:get/get.dart' show Get, Inst, Obx, Trans;
-import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart' show Get, Inst, Trans;
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,11 +29,6 @@ class DetailSummaryTab extends StatelessWidget {
             icon: Iconsax.timer_1,
             title: 'Ringkasan sedang disiapkan'.tr,
             description: 'Simpan buku ini supaya mudah ditemukan lagi.'.tr,
-          )
-        else
-          _Section(
-            title: 'Pilih durasi'.tr,
-            child: _Durations(controller: controller, summaries: detail.summaries),
           ),
         if (overview != null)
           _Section(
@@ -95,133 +89,6 @@ class _Section extends StatelessWidget {
 }
 
 /// One card for each length. Four fit next to each other, more wrap.
-class _Durations extends StatelessWidget {
-  const _Durations({required this.controller, required this.summaries});
-
-  static const _gap = 8.0;
-
-  final BookDetailController controller;
-  final List<DetailSummary> summaries;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = summaries.length.clamp(3, 4);
-        final width = (constraints.maxWidth - _gap * (columns - 1)) / columns;
-
-        return Obx(() {
-          final selected = controller.selectedSummary;
-
-          return Wrap(
-            spacing: _gap,
-            runSpacing: _gap,
-            children: [
-              for (final summary in summaries)
-                SizedBox(
-                  // Rounded down, or the last card could move to the next line.
-                  width: width.floorToDouble(),
-                  child: _DurationCard(
-                    summary: summary,
-                    isSelected: summary.id == selected?.id,
-                    onTap: () => controller.selectedSummaryId.value = summary.id,
-                  ),
-                ),
-            ],
-          );
-        });
-      },
-    );
-  }
-}
-
-class _DurationCard extends StatelessWidget {
-  const _DurationCard({required this.summary, required this.isSelected, required this.onTap});
-
-  final DetailSummary summary;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.onAccent : AppColors.foreground;
-
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: [
-        '@minutes menit'.trParams({'minutes': '${summary.minutes}'}),
-        if (summary.hasAudio) 'ada audio'.tr,
-        if (summary.isCompleted) 'selesai dibaca'.tr,
-        if (summary.isStarted) '@percent persen'.trParams({'percent': '${summary.percent}'}),
-      ].join(', '),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: isSelected ? AppColors.accent : AppColors.muted,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.lgAll,
-          side: BorderSide(color: isSelected ? AppColors.primary : AppColors.primary.withValues(alpha: 0), width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    children: [
-                      Text(
-                        '${summary.minutes}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 20,
-                          height: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: color,
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text('menit'.tr, style: GoogleFonts.poppins(fontSize: 12, height: 1.4, color: color)),
-                      ),
-                      const SizedBox(height: 4),
-                      Icon(
-                        summary.isCompleted
-                            ? Iconsax.tick_circle
-                            : summary.hasAudio
-                            ? Iconsax.headphone
-                            : Iconsax.book_1,
-                        size: 16,
-                        color: color,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (summary.isStarted)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: LinearProgressIndicator(
-                    value: summary.percent / 100,
-                    minHeight: 4,
-                    color: AppColors.primary,
-                    backgroundColor: AppColors.border,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Four lines at first. The button only shows when there is more.
 class _Overview extends StatefulWidget {
   const _Overview({required this.text});
 

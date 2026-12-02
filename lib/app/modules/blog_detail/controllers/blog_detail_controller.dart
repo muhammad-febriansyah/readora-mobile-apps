@@ -1,4 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../core/config/app_config.dart';
 
 import '../../../core/services/language_service.dart';
 import '../../../core/utils/app_toast.dart';
@@ -59,6 +63,22 @@ class BlogDetailController extends GetxController {
       }
 
       return message;
+    }
+  }
+
+  /// Shares the title and the article's page on the website.
+  Future<void> share() async {
+    final link = Get.find<AppConfig>().webUrl('/blog/${Uri.encodeComponent(slug)}');
+    final title = post.value?.title;
+    final text = title == null ? link : '$title\n$link';
+
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: text, sharePositionOrigin: Rect.fromLTWH(Get.width / 2, Get.height / 2, 1, 1)),
+      );
+    } on PlatformException catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      AppToast.success('Tautan disalin'.tr);
     }
   }
 

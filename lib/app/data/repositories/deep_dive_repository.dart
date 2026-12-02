@@ -4,16 +4,13 @@ import 'package:get/get.dart' show Trans;
 import '../models/deep_dive.dart';
 import '../providers/api_exception.dart';
 
-/// Every method throws an [ApiException]. A 402 means it is still locked.
+/// Every method throws an [ApiException]. A 403 means it is for members only.
 class DeepDiveRepository {
   const DeepDiveRepository(this._api);
 
   final Dio _api;
 
   Future<DeepDive> show(String slug) => _read(() => _api.get<Map<String, dynamic>>(_path(slug)));
-
-  /// Spends the tokens once. Opening it later is free.
-  Future<DeepDive> unlock(String slug) => _read(() => _api.post<Map<String, dynamic>>('${_path(slug)}/unlock'));
 
   String _path(String slug) => '/books/${Uri.encodeComponent(slug)}/deep-dive';
 

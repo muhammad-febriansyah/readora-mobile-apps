@@ -1,10 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart' hide Transition;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/services/site_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../controllers/splash_controller.dart';
+import 'widgets/splash_shelf.dart';
 
 class SplashView extends GetView<SplashController> {
   const SplashView({super.key});
@@ -14,38 +15,25 @@ class SplashView extends GetView<SplashController> {
     // Creates the controller, which starts the countdown.
     controller;
 
-    return Scaffold(
-      backgroundColor: AppColors.splash,
-      body: AppBookPattern(
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: _FadeIn(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppLogo(height: 120, maxWidth: 260),
-                    Obx(() {
-                      final tagline = Get.find<SiteService>().settings.value.tagline;
-
-                      return tagline == null
-                          ? const SizedBox.shrink()
-                          : Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: Text(
-                                tagline,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyLarge
-                                    ?.copyWith(color: AppColors.mutedForeground),
-                              ),
-                            );
-                    }),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: AppColors.splash,
+        body: Column(
+          children: [
+            const Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: _FadeIn(child: AppLogo(height: 150, maxWidth: 240)),
+                  ),
                 ),
               ),
             ),
-          ),
+            SplashShelf(label: 'Ringkasan buku dalam 15 menit'.tr),
+          ],
         ),
       ),
     );

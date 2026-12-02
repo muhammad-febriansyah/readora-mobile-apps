@@ -8,7 +8,7 @@ class AppBookPattern extends StatelessWidget {
   const AppBookPattern({
     super.key,
     required this.child,
-    this.color = AppColors.splash,
+    this.color = AppColors.patternBackground,
     this.patternColor = AppColors.splashPattern,
   });
 

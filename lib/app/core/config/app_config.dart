@@ -33,5 +33,8 @@ class AppConfig {
     return uri.replace(scheme: apiUrl.scheme, host: apiUrl.host, port: apiUrl.port).toString();
   }
 
+  /// A page of the website, which lives on the same host as the API.
+  String webUrl(String path) => apiUrl.replace(path: path, query: null, fragment: null).toString();
+
   static bool _isLocal(Uri uri) => uri.host == 'localhost' || uri.host == '127.0.0.1';
 }

@@ -5,7 +5,6 @@ class AiTokenSummary {
     required this.dailyLimit,
     required this.remainingToday,
     required this.messageCost,
-    this.deepDiveCost = 0,
   });
 
   factory AiTokenSummary.fromJson(Map<String, dynamic> json) {
@@ -17,7 +16,6 @@ class AiTokenSummary {
       dailyLimit: number(json['daily_limit']),
       remainingToday: number(json['remaining_today']),
       messageCost: number(costs is Map ? costs['assistant_message'] : null),
-      deepDiveCost: number(costs is Map ? costs['deep_dive'] : null),
     );
   }
 
@@ -27,9 +25,6 @@ class AiTokenSummary {
 
   /// Zero when messages cannot be paid with tokens.
   final int messageCost;
-
-  /// What opening one Deep Dive takes. Zero opens it for free.
-  final int deepDiveCost;
 
   /// Messages the tokens pay for once the free ones are used.
   int get paidMessages => messageCost > 0 ? balance ~/ messageCost : 0;

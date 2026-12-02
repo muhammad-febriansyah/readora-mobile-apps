@@ -7,17 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import 'app_language_button.dart';
-import 'app_logo.dart';
+import 'app_cover_fan.dart';
+import 'app_green_header.dart';
 
-/// A photo behind a white sheet, shared by every sign-in page. The photo stays
-/// in place while the sheet scrolls over it.
-///
-/// Photo by Declan Sun on Unsplash, used under the Unsplash License:
-/// https://unsplash.com/photos/a-row-of-bookshelves-filled-with-lots-of-books-aon-6I6Y6uQ
+/// Book covers on green behind a white sheet, shared by every sign-in page.
+/// The covers stay in place while the sheet scrolls over them.
 class AppAuthLayout extends StatelessWidget {
   const AppAuthLayout({super.key, required this.title, required this.description, required this.child});
-
-  static const _photo = 'assets/images/auth_library.webp';
 
   final String title;
   final String description;
@@ -27,7 +23,7 @@ class AppAuthLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final statusBar = MediaQuery.viewPaddingOf(context).top;
-    final photoHeight = (MediaQuery.sizeOf(context).height * 0.24).clamp(130.0, 280.0);
+    final photoHeight = (MediaQuery.sizeOf(context).height * 0.36).clamp(200.0, 340.0);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -40,17 +36,15 @@ class AppAuthLayout extends StatelessWidget {
               left: 0,
               right: 0,
               height: photoHeight + AppRadius.xl,
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                // Keeps the status bar readable on a bright photo.
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.center,
-                    colors: [Color(0x80000000), Color(0x00000000)],
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const AppGreenBackdrop(),
+                  Padding(
+                    padding: EdgeInsets.only(top: statusBar + 48),
+                    child: const AppCoverFan(),
                   ),
-                ),
-                child: Image.asset(_photo, fit: BoxFit.cover, excludeFromSemantics: true),
+                ],
               ),
             ),
             SafeArea(
@@ -79,7 +73,7 @@ class AppAuthLayout extends StatelessWidget {
                                     ),
                                   ),
                                 const Spacer(),
-                                const AppLanguageButton(background: AppColors.card),
+                                AppLanguageButton(background: AppColors.onPrimary.withValues(alpha: 0.16)),
                               ],
                             ),
                           ),
@@ -98,19 +92,16 @@ class AppAuthLayout extends StatelessWidget {
                                   constraints.maxHeight - spacer - MediaQuery.viewPaddingOf(context).bottom,
                                 ),
                               ),
-                              padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                              padding: const EdgeInsets.fromLTRB(24, 26, 24, 16),
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 448),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    const Center(child: AppLogo()),
-                                    const SizedBox(height: 12),
                                     Semantics(
                                       header: true,
                                       child: Text(
                                         title,
-                                        textAlign: TextAlign.center,
                                         style: GoogleFonts.poppins(
                                           textStyle: text.headlineSmall,
                                           fontWeight: FontWeight.w600,
@@ -120,7 +111,6 @@ class AppAuthLayout extends StatelessWidget {
                                     const SizedBox(height: 6),
                                     Text(
                                       description,
-                                      textAlign: TextAlign.center,
                                       style: text.bodyMedium?.copyWith(color: AppColors.mutedForeground),
                                     ),
                                     const SizedBox(height: 20),

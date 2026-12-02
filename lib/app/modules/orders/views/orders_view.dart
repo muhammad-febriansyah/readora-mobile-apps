@@ -85,8 +85,9 @@ class _OrderTile extends StatelessWidget {
                 ],
               ),
             ),
-            // Flexible, so a long status never pushes the row off the screen.
-            Flexible(
+            // At most 45% of the width, so a long status never pushes the row off the screen.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 spacing: 4,

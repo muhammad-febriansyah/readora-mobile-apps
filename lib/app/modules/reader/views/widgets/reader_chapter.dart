@@ -153,7 +153,8 @@ class _ChapterLine extends StatelessWidget {
               ),
             ),
             if (controller.isPlayingThis && controller.isAudioElsewhere)
-              Flexible(
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.55),
                 child: _Pill(
                   icon: Iconsax.volume_high,
                   label: 'Ke bab yang diputar'.tr,
@@ -162,7 +163,8 @@ class _ChapterLine extends StatelessWidget {
                 ),
               )
             else if (isHere)
-              Flexible(
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.55),
                 child: _Pill(icon: Iconsax.volume_high, label: 'Sedang diputar'.tr, color: paper.accent),
               )
             else

@@ -11,9 +11,12 @@ import '../../controllers/assistant_chat_controller.dart';
 
 /// The book, and which chapter the talk is about or how far the quiz is.
 class RoomHeader extends StatelessWidget {
-  const RoomHeader({super.key, required this.controller});
+  const RoomHeader({super.key, required this.controller, this.isTyping = false});
 
   final AssistantChatController controller;
+
+  /// The keyboard is open, so the chapter strip makes room for the message.
+  final bool isTyping;
 
   Future<void> _openMenu() async {
     final action = await AppSheet.show<VoidCallback>(
@@ -120,7 +123,7 @@ class RoomHeader extends StatelessWidget {
           if (quiz != null)
             _QuizProgress(quiz: quiz)
           // Hidden while typing, so a long message keeps room above the keyboard.
-          else if (chapters.isNotEmpty && MediaQuery.viewInsetsOf(context).bottom == 0)
+          else if (chapters.isNotEmpty && !isTyping)
             _Chapters(controller: controller, chapters: chapters)
           else
             const SizedBox(height: 16),

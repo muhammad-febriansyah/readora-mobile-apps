@@ -65,4 +65,4 @@ class DeepDive {
 }
 
 /// Why the Deep Dive is not shown.
-enum DeepDiveLock { tokens, notEnoughTokens, members, missing }
+enum DeepDiveLock { members, missing }

@@ -1,81 +1,112 @@
-import 'dart:math';
-
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_insets.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/widgets/widgets.dart';
 import '../controllers/onboarding_controller.dart';
+import 'widgets/onboarding_art.dart';
 
-class OnboardingView extends StatefulWidget {
+/// A drawing on green above a white sheet, like the sign-in pages. The green,
+/// the sheet, the dots, and the button stay put; only the drawing and the
+/// words slide between steps.
+class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
 
-  @override
-  State<OnboardingView> createState() => _OnboardingViewState();
-}
+  /// The top bar under the status bar.
+  static const _barHeight = 56.0;
 
-class _OnboardingViewState extends State<OnboardingView> {
-  final controller = Get.find<OnboardingController>();
-
-  /// Loads every picture first, so none flashes in while swiping.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    for (final step in OnboardingController.steps) {
-      precacheImage(AssetImage(step.image), context);
-    }
-  }
+  /// Room the button takes at the foot of the sheet.
+  static final _footer = AppButtonSize.lg.height + 24 + 16;
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => PopScope(
-        canPop: controller.currentStep.value == 0,
+    final insets = MediaQuery.viewPaddingOf(context);
+    final sheetTop = (MediaQuery.sizeOf(context).height * 0.6).clamp(330.0, 560.0);
+
+    return Obx(() {
+      final step = controller.currentStep.value;
+      final isLastStep = controller.isLastStep;
+
+      return PopScope(
+        canPop: step == 0,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) {
             controller.previous();
           }
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: Column(
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppColors.card,
+            body: Stack(
               children: [
-                SizedBox(
-                  height: 56,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      children: [
-                        const AppLanguageButton(background: AppColors.card),
-                        const Spacer(),
-                        Visibility(
-                          visible: !controller.isLastStep,
-                          child: AppButton(
-                            label: 'Lewati'.tr,
-                            variant: AppButtonVariant.ghost,
-                            onPressed: controller.finish,
+                Positioned(top: 0, left: 0, right: 0, height: sheetTop + AppRadius.xl, child: const AppGreenBackdrop()),
+                Positioned(
+                  top: sheetTop,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(color: AppColors.card, borderRadius: AppRadius.xlTop),
+                  ),
+                ),
+                PageView(
+                  controller: controller.pageController,
+                  onPageChanged: (index) => controller.currentStep.value = index,
+                  children: [
+                    for (final item in OnboardingController.steps)
+                      _StepPage(
+                        step: item,
+                        artTop: insets.top + _barHeight,
+                        sheetTop: sheetTop,
+                        bottomSpace: insets.bottom + _footer,
+                      ),
+                  ],
+                ),
+                Positioned(
+                  top: insets.top,
+                  left: 8,
+                  right: 8,
+                  height: _barHeight,
+                  child: Row(
+                    children: [
+                      AppLanguageButton(background: AppColors.onPrimary.withValues(alpha: 0.16)),
+                      const Spacer(),
+                      Visibility(
+                        visible: !isLastStep,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: TextButton(
+                          onPressed: controller.finish,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.onPrimary,
+                            minimumSize: const Size(64, 48),
+                            shape: const StadiumBorder(),
+                            textStyle: Theme.of(context).textTheme.labelLarge,
                           ),
+                          child: Text('Lewati'.tr),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                Expanded(
-                  child: PageView(
-                    controller: controller.pageController,
-                    onPageChanged: (step) => controller.currentStep.value = step,
-                    children: [for (final step in OnboardingController.steps) _StepPage(step: step)],
-                  ),
+                Positioned(
+                  top: sheetTop + 28,
+                  left: 24,
+                  child: _Dots(count: OnboardingController.steps.length, current: step),
                 ),
-                const SizedBox(height: 16),
-                _Dots(count: OnboardingController.steps.length, current: controller.currentStep.value),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppInsets.gutter, 24, AppInsets.gutter, AppInsets.gutter),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: insets.bottom + 24,
                   child: AppButton(
-                    label: controller.isLastStep ? 'Mulai membaca'.tr : 'Lanjut'.tr,
+                    label: isLastStep ? 'Mulai membaca'.tr : 'Lanjut'.tr,
+                    icon: isLastStep ? Iconsax.book_1 : null,
                     size: AppButtonSize.lg,
                     isExpanded: true,
                     onPressed: controller.next,
@@ -85,50 +116,56 @@ class _OnboardingViewState extends State<OnboardingView> {
             ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
 class _StepPage extends StatelessWidget {
-  const _StepPage({required this.step});
+  const _StepPage({required this.step, required this.artTop, required this.sheetTop, required this.bottomSpace});
 
   final OnboardingStep step;
+  final double artTop;
+  final double sheetTop;
+  final double bottomSpace;
+
+  /// The dots and the gap under them, above the title.
+  static const _dotsSpace = 28.0 + 8 + 18;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // Scrolls when large text leaves too little room.
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                step.image,
-                semanticLabel: step.imageLabel.tr,
-                height: (constraints.maxHeight * 0.62).clamp(160, max(160, min(constraints.maxWidth, 420))).toDouble(),
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(height: 24),
-              Semantics(
-                header: true,
-                child: Text(step.title.tr, textAlign: TextAlign.center, style: text.headlineSmall),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                step.description.tr,
-                textAlign: TextAlign.center,
-                style: text.bodyLarge?.copyWith(color: AppColors.mutedForeground),
-              ),
-            ],
+    return Column(
+      children: [
+        SizedBox(
+          height: sheetTop,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(0, artTop, 0, 24),
+            child: OnboardingArtView(art: step.art),
           ),
         ),
-      ),
+        // Scrolls when large text leaves too little room.
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(24, _dotsSpace, 24, bottomSpace),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title.tr,
+                    style: GoogleFonts.poppins(textStyle: text.headlineSmall, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(step.description.tr, style: text.bodyLarge?.copyWith(color: AppColors.mutedForeground)),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -144,13 +181,13 @@ class _Dots extends StatelessWidget {
     return Semantics(
       label: 'Langkah @current dari @total'.trParams({'current': '${current + 1}', 'total': '$count'}),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 8,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
         children: [
           for (var index = 0; index < count; index++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: index == current ? 24 : 8,
+              width: index == current ? 26 : 8,
               height: 8,
               decoration: BoxDecoration(
                 color: index == current ? AppColors.primary : AppColors.border,
