@@ -169,14 +169,14 @@ class _Name extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
       child: Column(
         children: [
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: Color(0x40000000), offset: Offset(0, 14), blurRadius: 26, spreadRadius: -12),
-              ],
-            ),
-            child: AuthorAvatar(author: author, size: 92, position: 1, background: AppColors.card),
+          // Covers stand on the page itself; a photo gets a white tile.
+          AuthorAvatar(
+            name: author.name,
+            photoUrl: author.photoUrl,
+            covers: author.covers,
+            size: author.photoUrl == null && author.covers.isNotEmpty ? 150 : 104,
+            position: 1,
+            background: author.photoUrl == null && author.covers.isNotEmpty ? Colors.transparent : AppColors.card,
           ),
           const SizedBox(height: 12),
           Text(
@@ -210,7 +210,7 @@ class _NameSkeleton extends StatelessWidget {
       child: Column(
         spacing: 12,
         children: [
-          AppSkeleton(width: 92, height: 92, radius: 99),
+          AppSkeleton(width: 104, height: 114, radius: 25),
           AppSkeleton(width: 180, height: 24),
           AppSkeleton(width: 70, height: 14),
         ],

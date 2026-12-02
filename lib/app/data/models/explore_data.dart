@@ -62,13 +62,21 @@ class Topic {
 
 /// An author in a list.
 class AuthorItem {
-  const AuthorItem({required this.slug, required this.name, required this.booksCount, this.photoUrl, this.bio});
+  const AuthorItem({
+    required this.slug,
+    required this.name,
+    required this.booksCount,
+    this.photoUrl,
+    this.covers = const [],
+    this.bio,
+  });
 
   static AuthorItem? tryParse(Map<String, dynamic> json) {
     final slug = json['slug'];
     final name = json['name'];
     final count = json['books_count'];
     final photoUrl = json['photo_url'];
+    final covers = json['covers'];
     final bio = json['bio'];
 
     return slug is String && name is String
@@ -77,6 +85,7 @@ class AuthorItem {
             name: name,
             booksCount: count is int ? count : 0,
             photoUrl: photoUrl is String ? photoUrl : null,
+            covers: covers is List ? covers.whereType<String>().toList() : const [],
             bio: bio is String && bio.trim().isNotEmpty ? bio.trim() : null,
           )
         : null;
@@ -86,5 +95,8 @@ class AuthorItem {
   final String name;
   final int booksCount;
   final String? photoUrl;
+
+  /// Up to three covers of the author's books, the most popular first.
+  final List<String> covers;
   final String? bio;
 }

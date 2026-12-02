@@ -178,7 +178,7 @@ class _Authors extends StatelessWidget {
       maxScaleFactor: 1.4,
       child: Builder(
         builder: (context) => SizedBox(
-          height: 70 + MediaQuery.textScalerOf(context).scale(36),
+          height: 80 + MediaQuery.textScalerOf(context).scale(36),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -198,7 +198,13 @@ class _Authors extends StatelessWidget {
                       child: Column(
                         spacing: 6,
                         children: [
-                          AuthorAvatar(author: author, position: index, size: 60),
+                          AuthorAvatar(
+                            name: author.name,
+                            photoUrl: author.photoUrl,
+                            covers: author.covers,
+                            position: index,
+                            size: 64,
+                          ),
                           Text(
                             author.name,
                             maxLines: 2,

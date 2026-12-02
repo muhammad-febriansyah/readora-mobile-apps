@@ -131,7 +131,13 @@ class _AuthorsState extends State<_Authors> {
               child: Row(
                 spacing: 14,
                 children: [
-                  AuthorAvatar(author: author, position: index, size: 48),
+                  AuthorAvatar(
+                    name: author.name,
+                    photoUrl: author.photoUrl,
+                    covers: author.covers,
+                    position: index,
+                    size: 48,
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

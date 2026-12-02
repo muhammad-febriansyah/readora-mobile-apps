@@ -1,12 +1,12 @@
-import 'package:get/get.dart' show Get, Inst, Trans;
+import 'package:get/get.dart' show Trans;
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../data/models/book_detail.dart';
+import '../../../explore/views/widgets/author_avatar.dart';
 import '../../controllers/book_detail_controller.dart';
 
 const _gutter = 20.0;
@@ -249,7 +249,7 @@ class DetailAuthorTab extends StatelessWidget {
                 Row(
                   spacing: 14,
                   children: [
-                    AppAvatar(name: author.name, imageUrl: Get.find<AppConfig>().mediaUrl(author.photoUrl), size: 56),
+                    AuthorAvatar(name: author.name, photoUrl: author.photoUrl, covers: author.covers, size: 56),
                     Expanded(child: Text(author.name, style: text.titleMedium)),
                   ],
                 ),
