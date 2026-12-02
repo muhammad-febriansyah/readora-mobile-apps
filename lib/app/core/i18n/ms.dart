@@ -1049,4 +1049,6 @@ const msTexts = <String, String>{
   'Apa maksudnya?': 'Apa maksudnya?',
   'Mulai dari langkah kecil, misalnya membaca satu halaman setiap pagi.':
       'Mulakan dengan langkah kecil, contohnya membaca satu halaman setiap pagi.',
+  'Akun sedang dipakai': 'Akaun sedang digunakan',
+  'Atur ulang kata sandi': 'Tetapkan semula kata laluan',
 };

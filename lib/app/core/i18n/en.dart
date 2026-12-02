@@ -1046,4 +1046,6 @@ const enTexts = <String, String>{
   'Apa maksudnya?': 'What does that mean?',
   'Mulai dari langkah kecil, misalnya membaca satu halaman setiap pagi.':
       'Start small, like reading one page every morning.',
+  'Akun sedang dipakai': 'Account in use',
+  'Atur ulang kata sandi': 'Reset password',
 };

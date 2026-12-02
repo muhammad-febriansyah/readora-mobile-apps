@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,10 @@ class AuthService extends GetxService {
   }
 
   static const _sessionKey = 'session';
+
+  /// Names this install to the server, so it can tell this phone from another
+  /// one signed in to the same account. Kept when the reader signs out.
+  static const _deviceIdKey = 'device_id';
 
   final Dio _api;
   final AppConfig _config;
@@ -173,15 +178,40 @@ class AuthService extends GetxService {
     }
   }
 
+  /// Throws an [ApiException] with the code `signed_in_elsewhere` when the
+  /// account is signed in on another device.
   Future<AppUser> _openSession(String path, Map<String, String> data) async {
+    final deviceId = await _deviceId();
     final response = await guardApi(
       () => _api.post<Map<String, dynamic>>(
         path,
-        data: {...data, 'device_name': 'Readora ${defaultTargetPlatform.name}'},
+        data: {...data, 'device_name': 'Readora ${defaultTargetPlatform.name}', 'device_id': ?deviceId},
       ),
     );
 
     return _startSession(response.data);
+  }
+
+  /// Made once per install. Null when the storage cannot be used; the server
+  /// then treats this phone as a new device.
+  Future<String?> _deviceId() async {
+    try {
+      final saved = await _store.read(_deviceIdKey);
+
+      if (saved != null && saved.isNotEmpty) {
+        return saved;
+      }
+
+      final random = Random.secure();
+      final created = List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+      await _store.write(_deviceIdKey, created);
+
+      return created;
+    } catch (error) {
+      debugPrint('The device id is not available: ${error.runtimeType}');
+
+      return null;
+    }
   }
 
   Future<AppUser> _startSession(Map<String, dynamic>? body) async {

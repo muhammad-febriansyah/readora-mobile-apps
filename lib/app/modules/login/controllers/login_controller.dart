@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/app_toast.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/utils/validators.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../routes/app_pages.dart';
@@ -73,6 +74,12 @@ class LoginController extends GetxController {
   void openRegister() => Get.toNamed<void>(Routes.REGISTER);
 
   void _showError(ApiException error, LoginCredentials credentials) {
+    if (error.code == 'signed_in_elsewhere') {
+      _showSignedInElsewhere(error.message);
+
+      return;
+    }
+
     // The password was right and the account also asks for a code.
     if (error.fieldErrors.containsKey('code')) {
       Get.toNamed<void>(Routes.TWO_FACTOR, arguments: credentials);
@@ -85,6 +92,20 @@ class LoginController extends GetxController {
 
     if (emailError.value == null && passwordError.value == null) {
       AppToast.error('Gagal masuk'.tr, message: error.message);
+    }
+  }
+
+  /// One device per account. Resetting the password signs every device out.
+  Future<void> _showSignedInElsewhere(String message) async {
+    final wantsReset = await AppDialog.confirm(
+      title: 'Akun sedang dipakai'.tr,
+      message: message,
+      confirmLabel: 'Atur ulang kata sandi'.tr,
+      cancelLabel: 'Tutup'.tr,
+    );
+
+    if (wantsReset && !isClosed) {
+      openForgotPassword();
     }
   }
 
