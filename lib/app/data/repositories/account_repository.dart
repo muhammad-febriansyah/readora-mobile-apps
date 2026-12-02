@@ -86,12 +86,13 @@ class AccountRepository {
 
   Future<List<FaqItem>> faqs() async => listOf((await _get('/faqs'))['data'], FaqItem.tryParse);
 
-  Future<({String title, String html})> page(String slug) async {
+  Future<({String title, String html, DateTime? updatedAt})> page(String slug) async {
     final data = (await _get('/pages/${Uri.encodeComponent(slug)}'))['data'];
     final title = data is Map ? data['title'] : null;
     final html = data is Map ? data['body'] : null;
+    final updatedAt = data is Map ? DateTime.tryParse('${data['updated_at']}')?.toLocal() : null;
 
-    return title is String && html is String ? (title: title, html: html) : throw _incomplete;
+    return title is String && html is String ? (title: title, html: html, updatedAt: updatedAt) : throw _incomplete;
   }
 
   Future<Paged<BlockedUser>> blocks({int page = 1}) async {

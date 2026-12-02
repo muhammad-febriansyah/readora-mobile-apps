@@ -5,9 +5,11 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/number_text.dart';
 import '../../../core/utils/simple_html.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/explore_data.dart';
+import '../../../data/models/home_data.dart';
 import '../../../data/repositories/book_repository.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../explore/views/widgets/author_avatar.dart';
@@ -51,7 +53,7 @@ class _AuthorViewState extends State<AuthorView> {
   Widget build(BuildContext context) {
     return AppGreenPage(
       statusBar: SystemUiOverlayStyle.dark,
-      greenHeight: 280,
+      greenHeight: 380,
       backdrop: const DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -59,7 +61,7 @@ class _AuthorViewState extends State<AuthorView> {
             end: Alignment.bottomCenter,
             // The overscroll above the page keeps the first color.
             stops: [0.5, 1],
-            colors: [Color(0xFFE6D3C0), AppColors.background],
+            colors: [Color(0xFFE9DDCF), AppColors.background],
           ),
         ),
       ),
@@ -98,24 +100,32 @@ class _AuthorViewState extends State<AuthorView> {
     final isWhole = _controller.showsWholeBio.value || !isLong;
 
     return AppPageCard(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+      top: 4,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSectionTitle(title: 'Tentang penulis'.tr),
+          _CardTitle(title: 'Tentang penulis'.tr),
+          const SizedBox(height: 6),
           Text(
             isWhole ? bio : '${bio.substring(0, _shortBio).trimRight()}…',
-            style: text.bodyMedium?.copyWith(height: 1.65),
+            style: text.bodySmall?.copyWith(fontSize: 13, height: 1.6, color: const Color(0xFF333333)),
           ),
           if (isLong)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: _controller.showsWholeBio.toggle,
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(48, 40),
+                  textStyle: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 child: Text(isWhole ? 'Lebih sedikit'.tr : 'Selengkapnya'.tr),
               ),
-            ),
+            )
+          else
+            const SizedBox(height: 6),
         ],
       ),
     );
@@ -126,30 +136,146 @@ class _AuthorViewState extends State<AuthorView> {
 
     return AppPageCard(
       top: 12,
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: AppSectionTitle(title: 'Bukunya'.tr),
-          ),
+          _CardTitle(title: 'Bukunya'.tr),
+          const SizedBox(height: 4),
           if (list == null)
-            for (var row = 0; row < 3; row++) const AppBookTileSkeleton()
+            for (var row = 0; row < 3; row++) const _BookRowSkeleton()
           else if (list.items.isEmpty)
             AppEmptyState(icon: Iconsax.book_1, title: 'Belum ada buku'.tr)
           else ...[
             for (final (index, book) in list.items.indexed)
-              AppBookTile(
+              _BookRow(
+                key: ValueKey(book.slug),
                 book: book,
-                subtitle: book.categoryName,
                 heroTag: _controller.heroTag(book),
-                isLast: index == list.items.length - 1,
+                isFirst: index == 0,
                 onTap: () => _controller.open(book),
-                trailing: const Icon(Iconsax.arrow_right_3, size: 16, color: AppColors.mutedForeground),
               ),
             if (_controller.isLoadingMore.value) const AppLoadingMore(),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CardTitle extends StatelessWidget {
+  const _CardTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.foreground),
+      ),
+    );
+  }
+}
+
+/// A book of the author: cover, title, author, rating, and topic.
+class _BookRow extends StatelessWidget {
+  const _BookRow({super.key, required this.book, required this.heroTag, required this.isFirst, required this.onTap});
+
+  final BookItem book;
+  final String heroTag;
+  final bool isFirst;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: AppColors.mutedForeground);
+    final rating = book.rating;
+    final category = book.categoryName;
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: isFirst ? null : const Border(top: BorderSide(color: AppColors.mutedSurface)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                spacing: 12,
+                children: [
+                  ExcludeSemantics(
+                    child: AppCover(title: book.title, url: book.coverUrl, width: 46, radius: 6, heroTag: heroTag),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 1,
+                      children: [
+                        Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                        if (book.authors.isNotEmpty)
+                          Text(book.authorLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                        if (rating != null || category != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                if (rating != null) ...[
+                                  const Icon(Iconsax.star_1, size: 13, color: Color(0xFFB45309)),
+                                  Text(NumberText.decimal(rating), style: muted),
+                                ],
+                                if (category != null)
+                                  Flexible(
+                                    child: Text(
+                                      rating == null ? category : '· $category',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BookRowSkeleton extends StatelessWidget {
+  const _BookRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        spacing: 12,
+        children: [
+          AppSkeleton(width: 46, height: 69, radius: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [AppSkeleton(width: 160), AppSkeleton(width: 110, height: 12)],
+            ),
+          ),
         ],
       ),
     );
@@ -174,7 +300,7 @@ class _Name extends StatelessWidget {
             name: author.name,
             photoUrl: author.photoUrl,
             covers: author.covers,
-            size: author.photoUrl == null && author.covers.isNotEmpty ? 150 : 104,
+            size: author.photoUrl == null && author.covers.isNotEmpty ? 170 : 104,
             position: 1,
             background: author.photoUrl == null && author.covers.isNotEmpty ? Colors.transparent : AppColors.card,
           ),

@@ -1,15 +1,17 @@
 import 'package:get/get.dart' hide Transition;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
-import '../../../data/models/account.dart';
 import '../controllers/leaderboard_controller.dart';
+import 'widgets/leaderboard_parts.dart';
 
 class LeaderboardView extends GetView<LeaderboardController> {
   const LeaderboardView({super.key});
+
+  /// How far the green runs under the first card when there is no podium.
+  static const _cardOverlap = 40.0;
 
   Future<void> _openMenu() async {
     final isShown = await AppSheet.show<bool>(
@@ -36,59 +38,87 @@ class LeaderboardView extends GetView<LeaderboardController> {
     return Obx(() {
       final rows = controller.rows.value;
       final error = controller.error.value;
+      final hasPodium = rows != null && rows.isNotEmpty;
+      final me = rows?.firstWhereOrNull((row) => row.isMe);
 
       return AppGreenPage(
-        greenHeight: 190,
+        greenHeight: 0,
+        backdrop: const SizedBox.shrink(),
         onRefresh: controller.reload,
-        header: Column(
+        bottomBar: me == null ? null : LeaderboardMyPlace(row: me),
+        // The green grows with the podium, so the header paints it itself.
+        header: Stack(
+          clipBehavior: Clip.none,
           children: [
-            AppPageBar(
-              title: 'Papan peringkat'.tr,
-              action: AppRoundButton(
-                tooltip: 'Pilihan lain'.tr,
-                onTap: _openMenu,
-                child: const Icon(Iconsax.more, size: 20, color: AppColors.onPrimary),
-              ),
+            Positioned(
+              top: -(MediaQuery.paddingOf(context).top + 400),
+              left: 0,
+              right: 0,
+              bottom: hasPodium ? 0 : -_cardOverlap,
+              child: const AppGreenBackdrop(),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-              child: Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: AppHeaderPill(
-                      label: 'Minggu ini'.tr,
-                      isSelected: controller.isThisWeek.value,
-                      onTap: () => controller.show(thisWeek: true),
-                    ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppPageBar(
+                  title: 'Papan peringkat'.tr,
+                  action: AppRoundButton(
+                    tooltip: 'Pilihan lain'.tr,
+                    onTap: _openMenu,
+                    child: const Icon(Iconsax.more, size: 20, color: AppColors.onPrimary),
                   ),
-                  Expanded(
-                    child: AppHeaderPill(
-                      label: 'Sepanjang waktu'.tr,
-                      isSelected: !controller.isThisWeek.value,
-                      onTap: () => controller.show(thisWeek: false),
-                    ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: LeaderboardPeriods(
+                    isThisWeek: controller.isThisWeek.value,
+                    onChanged: (thisWeek) => controller.show(thisWeek: thisWeek),
                   ),
-                ],
-              ),
+                ),
+                if (hasPodium)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+                    child: LeaderboardPodium(rows: rows.take(3).toList()),
+                  )
+                else
+                  const SizedBox(height: 18),
+              ],
             ),
           ],
         ),
         children: [
-          AppPageCard(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            minHeight: 280,
-            child: switch ((rows, error)) {
-              (final rows?, _) when rows.isEmpty => AppEmptyState(
-                icon: Iconsax.cup,
-                title: 'Papan masih kosong'.tr,
-                description: 'Hanya pembaca yang mau tampil yang muncul di sini.'.tr,
+          if (!hasPodium)
+            AppPageCard(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              minHeight: 280,
+              child: switch ((rows, error)) {
+                (final _?, _) => AppEmptyState(
+                  icon: Iconsax.cup,
+                  title: 'Papan masih kosong'.tr,
+                  description: 'Hanya pembaca yang mau tampil yang muncul di sini.'.tr,
+                ),
+                (_, final error?) => AppLoadError(message: error, onRetry: controller.load),
+                _ => const AppLoadingMore(),
+              },
+            )
+          else if (rows.length > 3)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Material(
+                color: AppColors.card,
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      for (final (index, row) in rows.skip(3).indexed)
+                        LeaderboardRowTile(row: row, isFirst: index == 0),
+                    ],
+                  ),
+                ),
               ),
-              (final rows?, _) => Column(children: [for (final row in rows) _Row(row: row)]),
-              (_, final error?) => AppLoadError(message: error, onRetry: controller.load),
-              _ => const AppLoadingMore(),
-            },
-          ),
+            ),
           if (rows != null && !controller.isListed)
             AppPageCard(
               top: 12,
@@ -110,54 +140,5 @@ class LeaderboardView extends GetView<LeaderboardController> {
         ],
       );
     });
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.row});
-
-  static const _medals = [Color(0xFFF2C94C), Color(0xFFC8CDD6), Color(0xFFE0A878)];
-
-  final LeaderboardRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final medal = row.rank <= _medals.length ? _medals[row.rank - 1] : AppColors.mutedSurface;
-
-    return MergeSemantics(
-      child: Container(
-        color: row.isMe ? AppColors.accent : null,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        child: Row(
-          spacing: 14,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: medal, shape: BoxShape.circle),
-              child: Text(
-                '${row.rank}',
-                textScaler: TextScaler.noScaling,
-                style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                row.isMe ? '${row.name} (${'kamu'.tr})' : row.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleSmall,
-              ),
-            ),
-            Text(
-              '@count selesai'.trParams({'count': '${row.count}'}),
-              style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

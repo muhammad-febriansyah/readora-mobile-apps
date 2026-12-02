@@ -7,6 +7,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/widgets.dart';
 import '../controllers/edit_profile_controller.dart';
 
+/// The camera badge on the avatar.
+const _gold = Color(0xFFF2C14E);
+
 class EditProfileView extends GetView<EditProfileController> {
   const EditProfileView({super.key});
 
@@ -42,11 +45,12 @@ class EditProfileView extends GetView<EditProfileController> {
       final errors = controller.errors;
 
       return AppGreenPage(
-        greenHeight: 200,
+        greenHeight: 210,
         header: AppPageBar(title: 'Edit profil'.tr),
         bottomBar: AppBottomBar(
           child: AppButton(
             label: 'Simpan'.tr,
+            icon: Iconsax.tick_circle,
             size: AppButtonSize.lg,
             isExpanded: true,
             isLoading: controller.isSaving.value,
@@ -55,7 +59,7 @@ class EditProfileView extends GetView<EditProfileController> {
         ),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
             child: Center(
               child: Semantics(
                 button: true,
@@ -72,22 +76,26 @@ class EditProfileView extends GetView<EditProfileController> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.card, width: 4),
                         ),
-                        child: AppAvatar(name: user?.name ?? '', imageUrl: controller.auth.avatarUrl, size: 92),
+                        child: AppAvatar(name: user?.name ?? '', imageUrl: controller.auth.avatarUrl, size: 96),
                       ),
                       Positioned(
-                        right: 0,
-                        bottom: 0,
+                        right: -2,
+                        bottom: 2,
                         child: Container(
-                          width: 34,
-                          height: 34,
+                          width: 36,
+                          height: 36,
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: AppColors.card, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            color: _gold,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.primary, width: 3),
+                          ),
                           child: controller.isChangingAvatar.value
                               ? const SizedBox.square(
                                   dimension: 16,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.foreground),
                                 )
-                              : const Icon(Iconsax.camera, size: 18, color: AppColors.primary),
+                              : const Icon(Iconsax.camera, size: 17, color: AppColors.foreground),
                         ),
                       ),
                     ],
@@ -97,13 +105,15 @@ class EditProfileView extends GetView<EditProfileController> {
             ),
           ),
           AppPageCard(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 18,
+              spacing: 16,
               children: [
                 AppTextField(
                   controller: controller.name,
                   label: 'Nama'.tr,
+                  isFilled: true,
                   isRequired: true,
                   errorText: errors['name'],
                   maxLength: 255,
@@ -114,6 +124,7 @@ class EditProfileView extends GetView<EditProfileController> {
                 AppTextField(
                   controller: controller.email,
                   label: 'Email'.tr,
+                  isFilled: true,
                   isRequired: true,
                   errorText: errors['email'],
                   keyboardType: TextInputType.emailAddress,
@@ -123,6 +134,7 @@ class EditProfileView extends GetView<EditProfileController> {
                 AppTextField(
                   controller: controller.phone,
                   label: 'Nomor telepon (boleh kosong)'.tr,
+                  isFilled: true,
                   errorText: errors['phone'],
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
@@ -131,6 +143,7 @@ class EditProfileView extends GetView<EditProfileController> {
                 AppTextField(
                   controller: controller.address,
                   label: 'Alamat (boleh kosong)'.tr,
+                  isFilled: true,
                   errorText: errors['address'],
                   maxLines: 3,
                   maxLength: 500,

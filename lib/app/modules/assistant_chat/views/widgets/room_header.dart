@@ -59,7 +59,7 @@ class RoomHeader extends StatelessWidget {
         }),
         (_, final chapter?) => '${'Bab @number'.trParams({'number': '${chapter.position}'})}, ${chapter.title}',
         _ when book == null => 'Cari ide bacaan berikutnya'.tr,
-        _ => 'Ruang diskusi dengan Libbi'.tr,
+        _ => 'Diskusi dengan Libbi'.tr,
       };
 
       return Column(

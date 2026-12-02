@@ -25,7 +25,9 @@ class AssistantController extends GetxController {
   /// Null until the first successful load.
   final status = Rxn<LibbiStatus>();
   final rooms = <LibbiRoomItem>[].obs;
-  final reading = <BookItem>[].obs;
+
+  /// The books the reader is in the middle of, with how far they got.
+  final reading = <LibraryItem>[].obs;
   final error = RxnString();
   int _request = 0;
 
@@ -76,7 +78,7 @@ class AssistantController extends GetxController {
       if (!isClosed && request == _request) {
         status.value = loadedStatus;
         rooms.assignAll(loadedRooms);
-        reading.assignAll([for (final item in loadedReading.items.take(3)) item.book]);
+        reading.assignAll(loadedReading.items.take(3));
       }
 
       return null;

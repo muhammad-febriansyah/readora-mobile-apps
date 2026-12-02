@@ -51,8 +51,8 @@ class _Beside extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8,
       children: [
         const AppLibbi(size: 30),
         Expanded(
@@ -63,11 +63,14 @@ class _Beside extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(6),
+                  topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
-                  bottomLeft: Radius.circular(20),
+                  bottomLeft: Radius.circular(6),
                   bottomRight: Radius.circular(20),
                 ),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x14000000), offset: Offset(0, 8), blurRadius: 20, spreadRadius: -12),
+                ],
               ),
               child: child,
             ),
@@ -203,7 +206,7 @@ class LibbiAnswer extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: 10,
         children: [
           _Beside(
             child: Column(
@@ -225,10 +228,12 @@ class LibbiAnswer extends StatelessWidget {
                   const SizedBox(height: 10),
                   _Book(book: book, onTap: () => controller.openBook(book)),
                 ],
-                const SizedBox(height: 6),
-                _Actions(controller: controller, message: message),
               ],
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 38),
+            child: _Actions(controller: controller, message: message),
           ),
           if (question != null)
             _Beside(
@@ -258,7 +263,7 @@ class LibbiAnswer extends StatelessWidget {
     return [
       if (suggestions.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(left: 40),
+          padding: const EdgeInsets.only(left: 38, top: 4),
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -433,7 +438,8 @@ class _Actions extends StatelessWidget {
       final isSaved = controller.savedNotes.contains(message.id);
 
       return Wrap(
-        spacing: 4,
+        spacing: 6,
+        runSpacing: 6,
         children: [
           _action(Iconsax.copy, 'Salin'.tr, () => controller.copy(message)),
           if (controller.book?.id != null)
@@ -452,22 +458,31 @@ class _Actions extends StatelessWidget {
     });
   }
 
-  Widget _action(IconData icon, String label, VoidCallback? onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: AppRadius.smAll,
-    child: Semantics(
-      button: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 36),
-        child: Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 5,
-            children: [
-              Icon(icon, size: 16, color: AppColors.mutedForeground),
-              Text(label, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.mutedForeground)),
-            ],
+  /// An outlined pill under the answer.
+  Widget _action(IconData icon, String label, VoidCallback? onTap) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    child: Material(
+      color: AppColors.card,
+      shape: const StadiumBorder(side: BorderSide(color: Color(0xFFE5E6EA))),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 34),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                Icon(icon, size: 15, color: const Color(0xFF444444)),
+                Text(
+                  label,
+                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: const Color(0xFF444444)),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -487,17 +502,22 @@ class SuggestionChip extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: AppColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFD5DAD7)),
-        ),
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-            child: Text(label, style: GoogleFonts.poppins(fontSize: 13, height: 1.35, color: AppColors.foreground)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+                color: AppColors.onAccent,
+              ),
+            ),
           ),
         ),
       ),

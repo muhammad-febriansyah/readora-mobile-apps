@@ -117,6 +117,11 @@ class SearchController extends GetxController {
     }
   }
 
+  void forget(String term) {
+    recent.remove(term);
+    _preferences.saveRecentSearches(recent.toList());
+  }
+
   void forgetAll() {
     recent.clear();
     _preferences.saveRecentSearches(const []);

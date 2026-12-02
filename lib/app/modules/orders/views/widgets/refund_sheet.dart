@@ -29,6 +29,13 @@ abstract final class OrderLabels {
     'failed' || 'expired' => AppBadgeVariant.danger,
     _ => AppBadgeVariant.neutral,
   };
+
+  static AppBadgeVariant refundVariant(String status) => switch (status) {
+    'pending' => AppBadgeVariant.warning,
+    'approved' => AppBadgeVariant.info,
+    'rejected' => AppBadgeVariant.danger,
+    _ => AppBadgeVariant.neutral,
+  };
 }
 
 /// Asks why, then requests the refund. True when the server accepted it.

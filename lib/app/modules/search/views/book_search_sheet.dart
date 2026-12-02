@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide SearchController;
 
-import '../../../core/widgets/app_sheet.dart';
 import '../../../data/models/book_detail.dart';
 import '../../../data/models/home_data.dart';
 import '../../../data/repositories/book_repository.dart';
@@ -18,12 +17,25 @@ abstract final class BookSearchSheet {
     final tag = 'book-search-sheet-${_opened++}';
     final controller = Get.put(SearchController(BookRepository(Get.find()), Get.find()), tag: tag);
 
-    final book = await AppSheet.showTall<BookItem>(
-      title: 'Cari buku'.tr,
-      builder: (context) => BookSearchPanel(
-        controller: controller,
-        suggestions: suggestions,
-        onOpen: (book) => Navigator.of(context).pop(book),
+    // The field with its cancel button is the heading, so the sheet has no title.
+    final book = await showModalBottomSheet<BookItem>(
+      context: Get.context!,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: 0.96,
+        child: Semantics(
+          label: 'Cari buku'.tr,
+          namesRoute: true,
+          explicitChildNodes: true,
+          child: BookSearchPanel(
+            controller: controller,
+            suggestions: suggestions,
+            onOpen: (book) => Navigator.of(context).pop(book),
+            onCancel: () => Navigator.of(context).pop(),
+          ),
+        ),
       ),
     );
 

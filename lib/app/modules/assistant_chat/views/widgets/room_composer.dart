@@ -47,8 +47,17 @@ class RoomComposer extends StatelessWidget {
         );
       }
 
-      return AppBottomBar(
-        child: _Field(controller: controller, usage: status.usage, isTyping: isTyping),
+      // Floats on the talk, as one rounded field with the send button inside.
+      return ColoredBox(
+        color: AppColors.background,
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: _Field(controller: controller, usage: status.usage, isTyping: isTyping),
+          ),
+        ),
       );
     });
   }
@@ -74,47 +83,68 @@ class _Field extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: 10,
-          children: [
-            Expanded(
-              child: Obx(
-                () => AppTextArea(
-                  controller: controller.text,
-                  isEnabled: usage.canAsk,
-                  hint: switch (controller.mode.value) {
-                    LibbiMode.ask => 'Tulis pertanyaan'.tr,
-                    LibbiMode.apply => 'Ceritakan keadaanmu'.tr,
-                    LibbiMode.quiz => 'Tulis jawabanmu'.tr,
-                    LibbiMode.debate => 'Tulis pendapatmu'.tr,
-                  },
+        // The frame turns green while the field inside has focus.
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          child: Builder(
+            builder: (context) => AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 160),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: Focus.of(context).hasFocus ? AppColors.primary : const Color(0xFFE5E6EA),
+                  width: 1.5,
                 ),
               ),
-            ),
-            ValueListenableBuilder(
-              valueListenable: controller.text,
-              builder: (context, value, _) => Obx(() {
-                // Read first: an Obx must always read something.
-                final isSending = controller.isSending;
-                final canSend = !isSending && usage.canAsk && value.text.trim().isNotEmpty;
-
-                return Opacity(
-                  opacity: canSend ? 1 : 0.4,
-                  child: IconButton(
-                    onPressed: canSend ? controller.submit : null,
-                    tooltip: 'Kirim'.tr,
-                    style: IconButton.styleFrom(
-                      fixedSize: const Size.square(48),
-                      backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.primary,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 4,
+                children: [
+                  Expanded(
+                    child: Obx(
+                      () => AppTextArea(
+                        controller: controller.text,
+                        isEnabled: usage.canAsk,
+                        hint: switch (controller.mode.value) {
+                          LibbiMode.ask => 'Tulis pertanyaan'.tr,
+                          LibbiMode.apply => 'Ceritakan keadaanmu'.tr,
+                          LibbiMode.quiz => 'Tulis jawabanmu'.tr,
+                          LibbiMode.debate => 'Tulis pendapatmu'.tr,
+                        },
+                      ),
                     ),
-                    icon: const Icon(Iconsax.arrow_up_2, size: 20, color: AppColors.onPrimary),
                   ),
-                );
-              }),
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: ValueListenableBuilder(
+                      valueListenable: controller.text,
+                      builder: (context, value, _) => Obx(() {
+                        // Read first: an Obx must always read something.
+                        final isSending = controller.isSending;
+                        final canSend = !isSending && usage.canAsk && value.text.trim().isNotEmpty;
+
+                        return Opacity(
+                          opacity: canSend ? 1 : 0.4,
+                          child: IconButton(
+                            onPressed: canSend ? controller.submit : null,
+                            tooltip: 'Kirim'.tr,
+                            style: IconButton.styleFrom(
+                              fixedSize: const Size.square(44),
+                              backgroundColor: AppColors.primary,
+                              disabledBackgroundColor: AppColors.primary,
+                            ),
+                            icon: const Icon(Iconsax.arrow_up_2, size: 20, color: AppColors.onPrimary),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
         // The note waits until the keyboard closes, to leave room for the message.
         if (!isTyping) ...[
@@ -139,7 +169,7 @@ class _Field extends StatelessWidget {
   }
 }
 
-/// Grows up to five lines while the reader writes.
+/// Grows up to five lines while the reader writes. Its frame is the composer around it.
 class AppTextArea extends StatelessWidget {
   const AppTextArea({super.key, required this.controller, required this.hint, this.isEnabled = true});
 
@@ -165,16 +195,12 @@ class AppTextArea extends StatelessWidget {
         hintStyle: text.bodyMedium?.copyWith(color: AppColors.mutedForeground),
         counterText: '',
         isDense: true,
-        filled: true,
-        fillColor: AppColors.muted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-        disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
+        filled: false,
+        contentPadding: const EdgeInsets.fromLTRB(18, 15, 4, 15),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
       ),
     );
   }

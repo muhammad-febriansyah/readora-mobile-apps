@@ -15,6 +15,9 @@ class StaticPageController extends GetxController {
   late final Worker _languageWorker;
 
   final title = RxnString();
+
+  /// When the admin last changed the page, if the server says.
+  final updatedAt = Rxn<DateTime>();
   final blocks = Rxn<List<HtmlBlock>>();
   final error = RxnString();
 
@@ -39,6 +42,7 @@ class StaticPageController extends GetxController {
 
       if (!isClosed) {
         title.value = page.title;
+        updatedAt.value = page.updatedAt;
         blocks.value = SimpleHtml.parse(page.html);
       }
     } on ApiException catch (exception) {

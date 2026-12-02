@@ -107,8 +107,8 @@ class ProfileView extends GetView<ProfileController> {
           _Stats(overview: overview, onTap: controller.openActivity),
           _Menu(
             children: [
-              AppMenuTile(icon: Iconsax.chart_2, label: 'Aktivitas baca'.tr, onTap: controller.openActivity),
-              AppMenuTile(
+              _MenuRow(icon: Iconsax.chart_2, label: 'Aktivitas baca'.tr, onTap: controller.openActivity),
+              _MenuRow(
                 icon: Iconsax.heart,
                 label: 'Minat baca'.tr,
                 value: overview == null || overview.interestsCount == 0
@@ -117,33 +117,33 @@ class ProfileView extends GetView<ProfileController> {
                 onTap: controller.openInterests,
               ),
               if (overview != null && overview.membership == null)
-                AppMenuTile(
+                _MenuRow(
                   icon: Iconsax.ticket,
                   label: 'Tukar kode keluarga'.tr,
                   onTap: () => RedeemSheet.show(controller),
                 ),
-              AppMenuTile(icon: Iconsax.receipt_2, label: 'Pesanan'.tr, onTap: controller.openOrders),
-              AppMenuTile(icon: Iconsax.cup, label: 'Papan peringkat'.tr, onTap: controller.openLeaderboard),
-              AppMenuTile(icon: Iconsax.coin, label: 'Token Libbi'.tr, onTap: controller.openAiTokens),
-              AppMenuTile(icon: Iconsax.gift, label: 'Afiliasi'.tr, onTap: controller.openAffiliate),
+              _MenuRow(icon: Iconsax.receipt_2, label: 'Pesanan'.tr, onTap: controller.openOrders),
+              _MenuRow(icon: Iconsax.cup, label: 'Papan peringkat'.tr, onTap: controller.openLeaderboard),
+              _MenuRow(icon: Iconsax.coin, label: 'Token Libbi'.tr, onTap: controller.openAiTokens),
+              _MenuRow(icon: Iconsax.gift, label: 'Afiliasi'.tr, onTap: controller.openAffiliate),
             ],
           ),
           _Menu(
             children: [
-              AppMenuTile(
+              _MenuRow(
                 icon: Iconsax.global,
                 label: 'Bahasa'.tr,
                 value: controller.language.current.value.label,
                 onTap: AppLanguageSheet.show,
               ),
-              AppMenuTile(
+              _MenuRow(
                 icon: Iconsax.notification,
                 label: 'Notifikasi'.tr,
                 badge: overview?.unreadNotifications ?? 0,
                 onTap: controller.openNotifications,
               ),
-              AppMenuTile(icon: Iconsax.document_text, label: 'Blog'.tr, onTap: controller.openBlog),
-              AppMenuTile(icon: Iconsax.message_question, label: 'Bantuan'.tr, onTap: controller.openHelp),
+              _MenuRow(icon: Iconsax.document_text, label: 'Blog'.tr, onTap: controller.openBlog),
+              _MenuRow(icon: Iconsax.message_question, label: 'Bantuan'.tr, onTap: controller.openHelp),
             ],
           ),
         ],
@@ -276,11 +276,11 @@ class _Person extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 16, 18),
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
       child: Row(
         spacing: 14,
         children: [
-          AppAvatar(name: user.name, imageUrl: avatarUrl, size: 60),
+          AppAvatar(name: user.name, imageUrl: avatarUrl, size: 62),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,12 +329,12 @@ class _Stats extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
           child: Row(
             children: [
               for (final (value, label) in [
                 (overview == null ? null : '${overview.streakDays}', 'hari streak'.tr),
-                (overview == null ? null : '${overview.completedCount}', 'selesai'.tr),
+                (overview == null ? null : '${overview.completedCount}', 'buku selesai'.tr),
                 (overview == null ? null : DateText.length(overview.monthSeconds), 'bulan ini'.tr),
               ])
                 Expanded(
@@ -374,17 +374,93 @@ class _Stats extends StatelessWidget {
   }
 }
 
+/// A card of rows split by thin lines.
 class _Menu extends StatelessWidget {
   const _Menu({required this.children});
 
-  final List<Widget> children;
+  final List<_MenuRow> children;
 
   @override
   Widget build(BuildContext context) {
     return AppPageCard(
       top: 12,
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(children: children),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          for (final (index, row) in children.indexed) ...[
+            if (index > 0) const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: _lineColor),
+            row,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+const _lineColor = Color(0xFFEEF0F3);
+
+/// A row with its icon on a tinted tile, a short value, and an arrow.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label, required this.onTap, this.value, this.badge = 0});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// A short text before the arrow.
+  final String? value;
+
+  /// A number that wants attention.
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          child: Row(
+            spacing: 13,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.accent, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, size: 19, color: AppColors.onAccent),
+              ),
+              Expanded(
+                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.labelLarge),
+              ),
+              if (value case final value?)
+                Flexible(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
+                  ),
+                ),
+              if (badge > 0)
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.destructive, borderRadius: AppRadius.fullAll),
+                  child: Text(
+                    badge > 9 ? '9+' : '$badge',
+                    style: text.labelSmall?.copyWith(color: AppColors.onPrimary),
+                  ),
+                ),
+              const Icon(Iconsax.arrow_right_3, size: 16, color: AppColors.mutedForeground),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

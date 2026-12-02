@@ -1,8 +1,11 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:get/get.dart' hide Transition;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/utils/date_text.dart';
 import '../../../core/utils/rupiah.dart';
 import '../../../core/widgets/widgets.dart';
@@ -12,7 +15,10 @@ import '../../orders/views/widgets/refund_sheet.dart';
 import '../../profile/views/profile_view.dart';
 import '../controllers/seats_controller.dart';
 
-/// The membership: its card, the people who share it, and the last order.
+/// The gold of the owner's crown.
+const _gold = Color(0xFFF2C14E);
+
+/// The membership: who sits in each seat of it, the invitation code, and the last order.
 class SeatsView extends GetView<SeatsController> {
   const SeatsView({super.key});
 
@@ -22,22 +28,34 @@ class SeatsView extends GetView<SeatsController> {
       final overview = controller.overview.value;
       final error = controller.error.value;
       final membership = overview?.membership;
+      final seats = controller.seats.value;
 
       return AppGreenPage(
-        greenHeight: 230,
-        onRefresh: controller.reload,
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: AppPageBar(title: 'Membership'.tr),
+        statusBar: SystemUiOverlayStyle.dark,
+        greenHeight: 360,
+        backdrop: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              // The overscroll above the page keeps the first color.
+              stops: [0.5, 1],
+              colors: [AppColors.accent, AppColors.background],
+            ),
+          ),
         ),
+        onRefresh: controller.reload,
+        header: AppPageBar(title: 'Membership'.tr, color: AppColors.foreground, buttonColor: AppColors.card),
         children: [
           if (overview == null)
             AppPageCard(
+              top: 16,
               minHeight: 260,
               child: error == null ? const AppLoadingMore() : AppLoadError(message: error, onRetry: controller.load),
             )
           else if (membership == null)
             AppPageCard(
+              top: 16,
               child: AppEmptyState(
                 icon: Iconsax.crown_1,
                 title: 'Belum ada membership'.tr,
@@ -46,20 +64,22 @@ class SeatsView extends GetView<SeatsController> {
               ),
             )
           else ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AppMemberCard(
-                heading: 'Kartu anggota'.tr,
-                title: membership.plan,
-                subtitle: ProfileView.membershipPeriod(membership),
-                hasOutline: true,
-                minHeight: 160,
-                trailing: membership.seats > 1
-                    ? AppBadge(label: '@count orang'.trParams({'count': '${membership.seats}'}))
-                    : null,
+            if (seats != null)
+              _Seats(controller: controller, seats: seats, membership: membership)
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: AppMemberCard(
+                  heading: 'Kartu anggota'.tr,
+                  title: membership.plan,
+                  subtitle: ProfileView.membershipPeriod(membership),
+                  hasOutline: true,
+                  minHeight: 160,
+                  trailing: membership.seats > 1
+                      ? AppBadge(label: '@count orang'.trParams({'count': '${membership.seats}'}))
+                      : null,
+                ),
               ),
-            ),
-            if (controller.seats.value case final seats?) _Seats(controller: controller, seats: seats),
             if (overview.lastOrder case final order?) _Order(order: order, onRefunded: controller.reload),
           ],
         ],
@@ -68,116 +88,372 @@ class SeatsView extends GetView<SeatsController> {
   }
 }
 
+/// Every seat of the plan in a row, the empty ones too, and the code that fills them.
 class _Seats extends StatelessWidget {
-  const _Seats({required this.controller, required this.seats});
+  const _Seats({required this.controller, required this.seats, required this.membership});
 
   final SeatsController controller;
   final SeatPlan seats;
+  final MembershipInfo membership;
+
+  static const _columns = 4;
+  static const _gap = 8.0;
+
+  Future<void> _openInvite(String code, int id) async {
+    final action = await AppSheet.show<VoidCallback>(
+      title: code,
+      builder: (context) {
+        AppMenuTile tile(IconData icon, String label, VoidCallback action, {bool isDestructive = false}) => AppMenuTile(
+          icon: icon,
+          label: label,
+          isDestructive: isDestructive,
+          onTap: () => Navigator.of(context).pop(action),
+        );
+
+        return Column(
+          children: [
+            tile(Iconsax.copy, 'Salin kode'.tr, () => controller.copy(code)),
+            tile(Iconsax.export_1, 'Bagikan kode'.tr, () => controller.share(code)),
+            tile(Iconsax.close_circle, 'Batalkan undangan'.tr, () => controller.cancelInvite(id), isDestructive: true),
+          ],
+        );
+      },
+    );
+
+    action?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     final owner = controller.auth.user.value;
+    final empty = (seats.seats - seats.taken).clamp(0, seats.seats);
+    final latestInvite = seats.invites.lastOrNull;
 
-    return AppPageCard(
-      top: 12,
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSectionTitle(
-            title: 'Anggota keluarga'.tr,
-            note: '@count dari @total'.trParams({'count': '${1 + seats.members.length}', 'total': '${seats.seats}'}),
-          ),
-          _Seat(
-            leading: AppAvatar(name: owner?.name ?? '', imageUrl: controller.auth.avatarUrl, size: 42),
-            title: owner?.name ?? '',
-            subtitle: 'Pemilik'.tr,
-          ),
-          for (final (:id, :name) in seats.members)
-            _Seat(
-              leading: AppAvatar(name: name, size: 42),
-              title: name,
-              subtitle: 'Bergabung'.tr,
-              trailing: IconButton(
-                onPressed: () => controller.remove(id, name),
-                tooltip: 'Keluarkan @name'.trParams({'name': name}),
-                icon: const Icon(Iconsax.user_remove, size: 20, color: AppColors.mutedForeground),
-              ),
+          Semantics(
+            header: true,
+            child: Text(
+              '@count dari @total kursi terisi'.trParams({'count': '${seats.taken}', 'total': '${seats.seats}'}),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.foreground),
             ),
-          for (final (:id, :code) in seats.invites)
-            _Seat(
-              leading: Container(
-                width: 42,
-                height: 42,
-                decoration: const BoxDecoration(color: AppColors.mutedSurface, shape: BoxShape.circle),
-                child: const Icon(Iconsax.sms, size: 20, color: AppColors.mutedForeground),
-              ),
-              title: code,
-              subtitle: 'Menunggu diterima'.tr,
-              trailing: Row(
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${membership.plan} · ${ProfileView.membershipPeriod(membership)}',
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: AppColors.mutedForeground),
+          ),
+          const SizedBox(height: 22),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
+
+              return Wrap(
+                spacing: _gap,
+                runSpacing: 16,
                 children: [
-                  IconButton(
-                    onPressed: () => controller.share(code),
-                    tooltip: 'Bagikan kode'.tr,
-                    icon: const Icon(Iconsax.export_1, size: 20, color: AppColors.primary),
+                  _Slot(
+                    width: width,
+                    avatar: AppAvatar(name: owner?.name ?? '', imageUrl: controller.auth.avatarUrl, size: 62),
+                    hasCrown: true,
+                    name: owner?.name ?? '',
+                    status: 'Pemilik'.tr,
+                    statusColor: AppColors.primary,
                   ),
-                  IconButton(
-                    onPressed: () => controller.cancelInvite(id),
-                    tooltip: 'Batalkan undangan'.tr,
-                    icon: const Icon(Iconsax.close_circle, size: 20, color: AppColors.destructive),
-                  ),
+                  for (final (:id, :name) in seats.members)
+                    _Slot(
+                      width: width,
+                      avatar: AppAvatar(name: name, size: 62),
+                      name: name,
+                      status: 'Bergabung'.tr,
+                      statusColor: AppColors.onInfo,
+                      actionLabel: 'Keluarkan @name'.trParams({'name': name}),
+                      onTap: () => controller.remove(id, name),
+                    ),
+                  for (final (:id, :code) in seats.invites)
+                    _Slot(
+                      width: width,
+                      avatar: const _Circle(
+                        color: AppColors.warning,
+                        icon: Iconsax.sms,
+                        iconColor: AppColors.onWarning,
+                      ),
+                      name: code,
+                      status: 'Menunggu diterima'.tr,
+                      statusColor: AppColors.onWarning,
+                      actionLabel: code,
+                      onTap: () => _openInvite(code, id),
+                    ),
+                  for (var seat = 0; seat < empty; seat++)
+                    Obx(
+                      () => _Slot(
+                        width: width,
+                        avatar: _DashedCircle(isLoading: controller.isInviting.value),
+                        name: 'Undang'.tr,
+                        nameColor: AppColors.primary,
+                        actionLabel: 'Undang orang'.tr,
+                        onTap: controller.invite,
+                      ),
+                    ),
                 ],
+              );
+            },
+          ),
+          if (latestInvite != null || seats.hasRoom) ...[
+            const SizedBox(height: 26),
+            CustomPaint(
+              foregroundPainter: _DashedBorderPainter(
+                color: AppColors.primary.withValues(alpha: 0.35),
+                radius: AppRadius.hero,
               ),
-            ),
-          if (seats.hasRoom) ...[
-            const SizedBox(height: 14),
-            Obx(
-              () => AppButton(
-                label: 'Undang orang'.tr,
-                icon: Iconsax.user_add,
-                isLoading: controller.isInviting.value,
-                onPressed: controller.invite,
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: AppRadius.heroAll),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Kode undangan'.tr,
+                      textAlign: TextAlign.center,
+                      style: text.bodyMedium?.copyWith(color: AppColors.mutedForeground),
+                    ),
+                    if (latestInvite != null) ...[
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SelectableText(
+                          latestInvite.code,
+                          style: GoogleFonts.poppins(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 4,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        spacing: 10,
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              label: 'Salin'.tr,
+                              icon: Iconsax.copy,
+                              variant: AppButtonVariant.secondary,
+                              isExpanded: true,
+                              onPressed: () => controller.copy(latestInvite.code),
+                            ),
+                          ),
+                          Expanded(
+                            child: AppButton(
+                              label: 'Bagikan'.tr,
+                              icon: Iconsax.export_1,
+                              isExpanded: true,
+                              onPressed: () => controller.share(latestInvite.code),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 12),
+                      Obx(
+                        () => AppButton(
+                          label: 'Undang orang'.tr,
+                          icon: Iconsax.user_add,
+                          isExpanded: true,
+                          isLoading: controller.isInviting.value,
+                          onPressed: controller.invite,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          Text(
+            'Anggota yang menerima undangan langsung bisa membaca semua ringkasan.'.tr,
+            textAlign: TextAlign.center,
+            style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
+          ),
         ],
       ),
     );
   }
 }
 
-class _Seat extends StatelessWidget {
-  const _Seat({required this.leading, required this.title, required this.subtitle, this.trailing});
+/// One seat: who sits in it and how far they are, or a button to invite someone.
+class _Slot extends StatelessWidget {
+  const _Slot({
+    required this.width,
+    required this.avatar,
+    required this.name,
+    this.status,
+    this.statusColor = AppColors.mutedForeground,
+    this.nameColor = AppColors.foreground,
+    this.hasCrown = false,
+    this.actionLabel,
+    this.onTap,
+  });
 
-  final Widget leading;
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
+  final double width;
+  final Widget avatar;
+  final String name;
+  final String? status;
+  final Color statusColor;
+  final Color nameColor;
+  final bool hasCrown;
+
+  /// What a tap does, for screen readers.
+  final String? actionLabel;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final firstName = name.trim().split(' ').first;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        spacing: 12,
-        children: [
-          leading,
-          Expanded(
+    return Semantics(
+      button: onTap != null,
+      label: [name, ?status, ?actionLabel].join(', '),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: SizedBox(
+        width: width,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.mdAll,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
-                Text(subtitle, style: text.bodySmall?.copyWith(color: AppColors.mutedForeground)),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    avatar,
+                    if (hasCrown)
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: _gold,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.card, width: 2),
+                          ),
+                          child: const Icon(Iconsax.crown_1, size: 12, color: AppColors.foreground),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  firstName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: text.labelMedium?.copyWith(color: nameColor, fontWeight: FontWeight.w500),
+                ),
+                if (status != null)
+                  Text(
+                    status!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: text.labelSmall?.copyWith(color: statusColor),
+                  ),
               ],
             ),
           ),
-          ?trailing,
-        ],
+        ),
       ),
     );
   }
+}
+
+class _Circle extends StatelessWidget {
+  const _Circle({required this.color, required this.icon, required this.iconColor});
+
+  final Color color;
+  final IconData icon;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: Icon(icon, size: 24, color: iconColor),
+    );
+  }
+}
+
+/// An empty seat.
+class _DashedCircle extends StatelessWidget {
+  const _DashedCircle({required this.isLoading});
+
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _DashedBorderPainter(color: AppColors.mutedForeground.withValues(alpha: 0.45), radius: 31),
+      child: SizedBox.square(
+        dimension: 62,
+        child: Center(
+          child: isLoading
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                )
+              : const Icon(Iconsax.add, size: 26, color: AppColors.mutedForeground),
+        ),
+      ),
+    );
+  }
+}
+
+/// A dashed outline along a rounded rectangle, or a circle when the radius is half the side.
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.color, required this.radius});
+
+  static const _dash = 6.0;
+  static const _space = 4.0;
+  static const _width = 2.0;
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _width;
+    final outline = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius((Offset.zero & size).deflate(_width / 2), Radius.circular(radius - _width / 2)),
+      );
+
+    for (final metric in outline.computeMetrics()) {
+      for (var start = 0.0; start < metric.length; start += _dash + _space) {
+        canvas.drawPath(metric.extractPath(start, start + _dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter oldDelegate) => oldDelegate.color != color || oldDelegate.radius != radius;
 }
 
 class _Order extends StatelessWidget {

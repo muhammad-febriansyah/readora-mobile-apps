@@ -269,21 +269,25 @@ class NotificationItem {
 }
 
 class FaqItem {
-  const FaqItem({required this.id, required this.question, required this.answer});
+  const FaqItem({required this.id, required this.question, required this.answer, this.category});
 
   static FaqItem? tryParse(Map<String, dynamic> json) {
     final id = json['id'];
     final question = json['question'];
     final answer = json['answer'];
+    final category = json['category'];
 
     return id is int && question is String && answer is String
-        ? FaqItem(id: id, question: question, answer: answer)
+        ? FaqItem(id: id, question: question, answer: answer, category: category is String ? category : null)
         : null;
   }
 
   final int id;
   final String question;
   final String answer;
+
+  /// Such as `general` or `membership`. Null from older servers.
+  final String? category;
 }
 
 class BlockedUser {
