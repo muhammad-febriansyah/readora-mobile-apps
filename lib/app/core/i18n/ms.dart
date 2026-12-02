@@ -579,7 +579,6 @@ const msTexts = <String, String>{
   'Nomor telepon (boleh kosong)': 'Nombor telefon (pilihan)',
   'Alamat (boleh kosong)': 'Alamat (pilihan)',
   'Buku dalam bahasa ini akan muncul di sini.': 'Buku dalam bahasa ini akan muncul di sini.',
-  'Topik': 'Topik',
   '@count topik': '@count topik',
   'Paling banyak dinilai': 'Paling banyak dinilai',
   'Bisa didengar': 'Boleh didengar',

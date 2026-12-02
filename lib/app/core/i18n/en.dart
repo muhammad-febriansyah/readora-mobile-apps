@@ -576,7 +576,6 @@ const enTexts = <String, String>{
   'Nomor telepon (boleh kosong)': 'Phone number (optional)',
   'Alamat (boleh kosong)': 'Address (optional)',
   'Buku dalam bahasa ini akan muncul di sini.': 'Books in this language will appear here.',
-  'Topik': 'Topics',
   '@count topik': '@count topics',
   'Paling banyak dinilai': 'Most rated',
   'Bisa didengar': 'With audio',

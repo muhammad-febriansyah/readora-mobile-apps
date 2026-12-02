@@ -1,26 +1,35 @@
 import 'package:get/get.dart' hide Transition;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
+import '../../../core/utils/category_icon.dart';
+import '../../../core/utils/number_text.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../../data/models/book_detail.dart';
 import '../../../data/models/book_list_filter.dart';
 import '../../../data/models/explore_data.dart';
+import '../../../data/models/home_data.dart';
 import '../controllers/explore_controller.dart';
 import 'widgets/author_avatar.dart';
-import 'widgets/topic_tile.dart';
 
-/// Topics, rows of books, and authors.
+/// Topics as chips on the green, the most rated books ranked, then authors
+/// and rows of books.
 class ExploreView extends GetView<ExploreController> {
   const ExploreView({super.key});
 
-  static const _shownTopics = 4;
+  /// Topics shown as chips; the last chip opens all of them.
+  static const _shownTopics = 6;
+
+  /// Books in the ranked list; the full list is one tap away.
+  static const _ranked = 4;
 
   @override
   Widget build(BuildContext context) {
     return AppGreenPage(
-      greenHeight: 172,
+      greenHeight: 200,
       onRefresh: controller.reload,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -28,7 +37,20 @@ class ExploreView extends GetView<ExploreController> {
           AppPageTitle(title: 'Jelajah'.tr),
           const SizedBox(height: 10),
           _SearchButton(onTap: controller.openSearch),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          Obx(() {
+            final topics = controller.data.value?.topics;
+
+            return topics == null || topics.isEmpty
+                ? const SizedBox(height: 40)
+                : _TopicChips(
+                    topics: topics.take(_shownTopics).toList(),
+                    hasMore: topics.length > _shownTopics,
+                    onTap: controller.openTopic,
+                    onMore: controller.openTopics,
+                  );
+          }),
+          const SizedBox(height: 14),
         ],
       ),
       children: [
@@ -61,29 +83,26 @@ class ExploreView extends GetView<ExploreController> {
   }
 
   List<Widget> _sections(BuildContext context, ExploreData data) => [
-    if (data.topics.isNotEmpty)
+    if (data.popular.isNotEmpty)
       AppPageCard(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4,
           children: [
             AppSectionTitle(
-              title: 'Topik'.tr,
-              action: '@count topik'.trParams({'count': '${data.topics.length}'}),
-              onAction: controller.openTopics,
+              title: 'Paling banyak dinilai'.tr,
+              action: 'Lihat semua'.tr,
+              onAction: () => controller.openList(BookListFilter(title: 'Paling banyak dinilai'.tr, sort: 'popular')),
             ),
-            TopicGrid(topics: data.topics.take(_shownTopics).toList(), onTap: controller.openTopic),
+            for (final (index, book) in data.popular.take(_ranked).indexed)
+              _RankedBook(
+                rank: index + 1,
+                book: book,
+                isFirst: index == 0,
+                onTap: () => controller.openBook(BookOpening(book: book)),
+              ),
           ],
         ),
-      ),
-    if (data.popular.isNotEmpty)
-      AppBookRow(
-        title: 'Paling banyak dinilai'.tr,
-        books: data.popular,
-        showsNames: true,
-        onOpen: controller.openBook,
-        onSeeAll: () => controller.openList(BookListFilter(title: 'Paling banyak dinilai'.tr, sort: 'popular')),
       ),
     if (data.authors.isNotEmpty) ...[
       Padding(
@@ -157,6 +176,155 @@ class _SearchButton extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Topics as tinted chips in a row that scrolls, then one chip for all of them.
+class _TopicChips extends StatelessWidget {
+  const _TopicChips({required this.topics, required this.hasMore, required this.onTap, required this.onMore});
+
+  final List<Topic> topics;
+  final bool hasMore;
+  final ValueChanged<Topic> onTap;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final (index, topic) in topics.indexed)
+            _Chip(
+              label: topic.name,
+              icon: CategoryIcon.of(topic.name),
+              color: CategoryIcon.colorAt(index),
+              onTap: () => onTap(topic),
+            ),
+          if (hasMore) _Chip(label: 'Semua topik'.tr, icon: Iconsax.category, onTap: onMore),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.icon, required this.onTap, this.color});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  /// Null for the chip that opens every topic, which stays see-through.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = this.color;
+    // Dark enough to read on the tint of the same color.
+    final ink = color == null ? AppColors.onPrimary : Color.lerp(color, AppColors.foreground, 0.35)!;
+
+    return Material(
+      color: color == null ? AppColors.onPrimary.withValues(alpha: 0.16) : Color.lerp(color, AppColors.card, 0.89),
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 7,
+              children: [
+                Icon(icon, size: 17, color: ink),
+                Text(
+                  label,
+                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: ink),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One book of the ranked list: its place, cover, names, and rating.
+class _RankedBook extends StatelessWidget {
+  const _RankedBook({required this.rank, required this.book, required this.isFirst, required this.onTap});
+
+  /// The top three get the green number.
+  static const _podium = 3;
+
+  final int rank;
+  final BookItem book;
+  final bool isFirst;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final rating = book.rating;
+
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.mdAll,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: isFirst ? null : const Border(top: BorderSide(color: AppColors.mutedSurface)),
+          ),
+          child: Row(
+            spacing: 14,
+            children: [
+              SizedBox(
+                width: 22,
+                child: Text(
+                  '$rank',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: rank <= _podium ? AppColors.primary : AppColors.mutedForeground.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+              AppCover(title: book.title, url: book.coverUrl, width: 44, radius: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                    if (book.authorLine.isNotEmpty)
+                      Text(
+                        book.authorLine,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
+                      ),
+                  ],
+                ),
+              ),
+              if (rating != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 3,
+                  children: [
+                    const Icon(Iconsax.star_1, size: 14, color: Color(0xFFB45309)),
+                    Text(NumberText.decimal(rating), style: text.bodySmall?.copyWith(color: AppColors.mutedForeground)),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
@@ -239,39 +407,46 @@ class _Skeleton extends StatelessWidget {
           AppPageCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: 14,
               children: [
-                AppSkeleton(width: 80, height: 18),
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(child: AppSkeleton(height: 86, radius: 18)),
-                    Expanded(child: AppSkeleton(height: 86, radius: 18)),
-                  ],
-                ),
-                Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(child: AppSkeleton(height: 86, radius: 18)),
-                    Expanded(child: AppSkeleton(height: 86, radius: 18)),
-                  ],
-                ),
+                AppSkeleton(width: 170, height: 18),
+                _RankSkeleton(),
+                _RankSkeleton(),
+                _RankSkeleton(),
+                _RankSkeleton(),
               ],
             ),
           ),
-          Padding(padding: EdgeInsets.fromLTRB(20, 28, 20, 14), child: AppSkeleton(width: 170, height: 18)),
+          Padding(padding: EdgeInsets.fromLTRB(20, 28, 20, 14), child: AppSkeleton(width: 120, height: 18)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               spacing: 14,
               children: [
-                AppSkeleton(width: 108, height: 162, radius: 10),
-                AppSkeleton(width: 108, height: 162, radius: 10),
+                AppSkeleton(width: 64, height: 70, radius: 16),
+                AppSkeleton(width: 64, height: 70, radius: 16),
+                AppSkeleton(width: 64, height: 70, radius: 16),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RankSkeleton extends StatelessWidget {
+  const _RankSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      spacing: 14,
+      children: [
+        AppSkeleton(width: 22, height: 22, radius: 6),
+        AppSkeleton(width: 44, height: 66, radius: 6),
+        Expanded(child: AppSkeleton(height: 16)),
+      ],
     );
   }
 }
