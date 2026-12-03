@@ -8,7 +8,7 @@ import '../../../core/services/app_update_service.dart';
 import '../../../core/services/site_service.dart';
 import '../../../routes/app_pages.dart';
 
-/// Checks again whenever the reader comes back, for example from the store,
+/// Starts the update right away, and checks again whenever the reader comes back, for example from the store,
 /// in case the admin lowered the minimum version.
 class ForceUpdateController extends GetxController {
   ForceUpdateController(this.updates, this._site);
@@ -24,6 +24,14 @@ class ForceUpdateController extends GetxController {
     super.onInit();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_recheck()));
     unawaited(_recheck());
+  }
+
+  /// Google Play's update screen opens by itself once; the store only opens
+  /// from the button.
+  @override
+  void onReady() {
+    super.onReady();
+    unawaited(updates.updateThroughPlay());
   }
 
   @override

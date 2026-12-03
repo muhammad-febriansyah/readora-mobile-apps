@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:get/get.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -118,10 +120,42 @@ class AppUpdateService extends GetxService {
 
     try {
       if (await AppUpdateSheet.show(latest) ?? false) {
-        await openStore();
+        await update();
       }
     } finally {
       _isOffering = false;
+    }
+  }
+
+  /// On Android, Google Play installs the new version inside the app. When Play
+  /// cannot (an APK installed by hand, or no Play account), the store opens.
+  Future<void> update() async {
+    if (!await updateThroughPlay()) {
+      await openStore();
+    }
+  }
+
+  /// Whether Google Play took over: either it updated the app, or the reader
+  /// closed its screen.
+  Future<bool> updateThroughPlay() async {
+    if (!Platform.isAndroid) {
+      return false;
+    }
+
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      final isWaiting = switch (info.updateAvailability) {
+        UpdateAvailability.updateAvailable || UpdateAvailability.developerTriggeredUpdateInProgress => true,
+        _ => false,
+      };
+
+      if (!isWaiting || !info.immediateUpdateAllowed) {
+        return false;
+      }
+
+      return await InAppUpdate.performImmediateUpdate() != AppUpdateResult.inAppUpdateFailed;
+    } on PlatformException catch (_) {
+      return false;
     }
   }
 

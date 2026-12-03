@@ -101,7 +101,7 @@ class ForceUpdateView extends GetView<ForceUpdateController> {
             icon: Iconsax.import_1,
             size: AppButtonSize.lg,
             isExpanded: true,
-            onPressed: controller.updates.openStore,
+            onPressed: controller.updates.update,
           ),
         ),
       ),
