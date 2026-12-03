@@ -878,6 +878,7 @@ const enTexts = <String, String>{
   'Cari Readora di App Store.': 'Search for Readora in the App Store.',
   'Cari Readora di Play Store.': 'Search for Readora in the Play Store.',
   'Versi @version sudah ada': 'Version @version is out',
+  'Versi baru sudah ada': 'A new version is out',
   'Kamu masih bisa pakai versi ini.': 'You can still use this version.',
   'Perbarui untuk perbaikan dan fitur terbaru. Tidak lama, dan datamu tetap aman.':
       'Update for the latest fixes and features. It is quick, and your data stays safe.',

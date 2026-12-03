@@ -881,6 +881,7 @@ const msTexts = <String, String>{
   'Cari Readora di App Store.': 'Cari Readora di App Store.',
   'Cari Readora di Play Store.': 'Cari Readora di Play Store.',
   'Versi @version sudah ada': 'Versi @version sudah ada',
+  'Versi baru sudah ada': 'Versi baharu sudah ada',
   'Kamu masih bisa pakai versi ini.': 'Anda masih boleh guna versi ini.',
   'Perbarui untuk perbaikan dan fitur terbaru. Tidak lama, dan datamu tetap aman.':
       'Kemas kini untuk pembaikan dan ciri terbaru. Tidak lama, dan data anda tetap selamat.',

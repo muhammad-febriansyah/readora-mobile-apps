@@ -65,7 +65,7 @@ class SiteSettings {
 
 /// The versions of the app for one platform.
 class AppRelease {
-  const AppRelease({required this.minimumVersion, required this.latestVersion, this.storeUrl});
+  const AppRelease({required this.minimumVersion, this.latestVersion, this.storeUrl});
 
   static AppRelease? tryParse(Object? json) {
     if (json is! Map) {
@@ -79,13 +79,15 @@ class AppRelease {
         ? null
         : AppRelease(
             minimumVersion: minimum ?? '0',
-            latestVersion: latest ?? minimum!,
+            latestVersion: latest,
             storeUrl: SiteSettings._text(json['store_url']),
           );
   }
 
   /// Older versions cannot be used any more.
   final String minimumVersion;
-  final String latestVersion;
+
+  /// Only iOS gets one; Android asks Google Play.
+  final String? latestVersion;
   final String? storeUrl;
 }

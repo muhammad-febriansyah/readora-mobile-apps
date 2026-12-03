@@ -64,7 +64,9 @@ class AppUpdateService extends GetxService {
       return UpdateNeed.required;
     }
 
-    return AppVersion.isOlder(installedVersion, release.latestVersion) ? UpdateNeed.available : UpdateNeed.none;
+    final latest = release.latestVersion;
+
+    return latest != null && AppVersion.isOlder(installedVersion, latest) ? UpdateNeed.available : UpdateNeed.none;
   }
 
   /// Play Store can be found by the package name; App Store needs the link.
@@ -107,23 +109,52 @@ class AppUpdateService extends GetxService {
     }
   }
 
-  /// Once per version, on the home page.
+  /// Once per version, on the home page. Android learns about a newer version
+  /// from Google Play, iOS from the admin panel.
   Future<void> offerUpdate() async {
-    final latest = latestVersion;
-
-    if (need != UpdateNeed.available || latest == null || _isOffering || _preferences.offeredUpdate == latest) {
+    if (_isOffering) {
       return;
     }
 
     _isOffering = true;
-    await _preferences.saveOfferedUpdate(latest);
 
     try {
-      if (await AppUpdateSheet.show(latest) ?? false) {
+      final offer = Platform.isAndroid ? await _offerFromPlay() : _offerFromServer();
+
+      if (offer == null || _preferences.offeredUpdate == offer.key) {
+        return;
+      }
+
+      await _preferences.saveOfferedUpdate(offer.key);
+
+      if (await AppUpdateSheet.show(offer.version) ?? false) {
         await update();
       }
     } finally {
       _isOffering = false;
+    }
+  }
+
+  ({String key, String? version})? _offerFromServer() {
+    final latest = latestVersion;
+
+    return need == UpdateNeed.available && latest != null ? (key: latest, version: latest) : null;
+  }
+
+  /// Play only knows the version code, so the sheet shows no version name.
+  Future<({String key, String? version})?> _offerFromPlay() async {
+    if (need == UpdateNeed.required) {
+      return null;
+    }
+
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+
+      return info.updateAvailability == UpdateAvailability.updateAvailable && info.immediateUpdateAllowed
+          ? (key: 'play-${info.availableVersionCode}', version: null)
+          : null;
+    } on PlatformException catch (_) {
+      return null;
     }
   }
 

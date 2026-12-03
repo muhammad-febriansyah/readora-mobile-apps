@@ -5,15 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import 'widgets.dart';
 
-/// Offers a newer version that is not required yet. True to open the store.
+/// Offers a newer version that is not required yet. True to update.
 abstract final class AppUpdateSheet {
-  static Future<bool?> show(String version) => AppSheet.show<bool>(builder: (_) => _Content(version: version));
+  static Future<bool?> show(String? version) => AppSheet.show<bool>(builder: (_) => _Content(version: version));
 }
 
 class _Content extends StatelessWidget {
   const _Content({required this.version});
 
-  final String version;
+  final String? version;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,10 @@ class _Content extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Versi @version sudah ada'.trParams({'version': version}), style: text.titleLarge),
+                  Text(switch (version) {
+                    final version? => 'Versi @version sudah ada'.trParams({'version': version}),
+                    null => 'Versi baru sudah ada'.tr,
+                  }, style: text.titleLarge),
                   Text(
                     'Kamu masih bisa pakai versi ini.'.tr,
                     style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
