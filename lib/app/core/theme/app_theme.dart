@@ -2,20 +2,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_radius.dart';
 
 /// Light theme only, matching the web app: white cards without borders or
 /// shadows on a light background, set in Poppins.
 abstract final class AppTheme {
-  static const cardRadius = 16.0;
-  static const controlRadius = 12.0;
-
   static ThemeData get light {
     final base = ThemeData(colorScheme: _colorScheme, scaffoldBackgroundColor: AppColors.background);
-    final textTheme = GoogleFonts.poppinsTextTheme(_weighted(base.textTheme)).apply(
-      bodyColor: AppColors.foreground,
-      displayColor: AppColors.foreground,
-    );
-    final controlShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius));
+    final textTheme = GoogleFonts.poppinsTextTheme(_weighted(base.textTheme))
+        .apply(bodyColor: AppColors.foreground, displayColor: AppColors.foreground);
     final buttonText = textTheme.labelLarge;
 
     return base.copyWith(
@@ -35,41 +30,61 @@ abstract final class AppTheme {
         surfaceTintColor: AppColors.card,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.card,
         surfaceTintColor: AppColors.card,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.card,
         surfaceTintColor: AppColors.card,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius))),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.lgTop),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           minimumSize: const Size(64, 48),
-          shape: controlShape,
+          shape: const StadiumBorder(),
           textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.foreground,
-          backgroundColor: AppColors.card,
+          backgroundColor: AppColors.background,
           side: const BorderSide(color: AppColors.border),
           minimumSize: const Size(64, 48),
-          shape: controlShape,
+          shape: const StadiumBorder(),
           textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.primary, shape: controlShape, textStyle: buttonText),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          shape: const StadiumBorder(),
+          textStyle: buttonText,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xs)),
+        side: const BorderSide(color: AppColors.mutedForeground),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(AppColors.card),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? AppColors.primary : AppColors.border,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionHandleColor: AppColors.primary,
+        selectionColor: AppColors.primary.withValues(alpha: 0.2),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
@@ -95,7 +110,7 @@ abstract final class AppTheme {
     titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w600),
     titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
     titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-    labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+    labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w500),
   );
 
   static const _colorScheme = ColorScheme.light(
@@ -120,7 +135,7 @@ abstract final class AppTheme {
   );
 
   static OutlineInputBorder _inputBorder(Color color, {double width = 1}) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(controlRadius),
+    borderRadius: AppRadius.fullAll,
     borderSide: BorderSide(color: color, width: width),
   );
 }

@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:toastification/toastification.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_radius.dart';
 
 /// Solid, borderless toasts: green for success, orange for warning, red for
-/// error. They need no context, so controllers can call them.
+/// error, blue for info. They need no context, so controllers can call them.
 abstract final class AppToast {
   static void success(String title, {String? message}) =>
       _show(ToastificationType.success, AppColors.toastSuccess, title, message);
@@ -16,6 +16,9 @@ abstract final class AppToast {
 
   static void error(String title, {String? message}) =>
       _show(ToastificationType.error, AppColors.toastError, title, message);
+
+  static void info(String title, {String? message}) =>
+      _show(ToastificationType.info, AppColors.toastInfo, title, message);
 
   static void _show(ToastificationType type, Color color, String title, String? message) {
     toastification.show(
@@ -35,7 +38,7 @@ abstract final class AppToast {
       primaryColor: color,
       backgroundColor: AppColors.onToast,
       borderSide: BorderSide.none,
-      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+      borderRadius: AppRadius.mdAll,
       boxShadow: highModeShadow,
       showProgressBar: false,
       closeOnClick: true,

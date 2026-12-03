@@ -10,24 +10,7 @@ import 'package:readora/app/modules/home/views/home_view.dart';
 import 'package:readora/main.dart';
 import 'package:toastification/toastification.dart';
 
-/// Fonts cannot be downloaded in tests, so only errors about loading them are ignored.
-Future<void> withoutFontLoading(Future<void> Function() body) {
-  final done = Completer<void>();
-
-  runZonedGuarded(
-    () async {
-      await body();
-      done.complete();
-    },
-    (error, stack) {
-      if (!error.toString().contains('allowRuntimeFetching') && !done.isCompleted) {
-        done.completeError(error, stack);
-      }
-    },
-  );
-
-  return done.future;
-}
+import 'helpers.dart';
 
 Future<void> openApp(WidgetTester tester) async {
   await tester.pumpWidget(const ReadoraApp());
@@ -37,7 +20,10 @@ Future<void> openApp(WidgetTester tester) async {
 BuildContext pageContext(WidgetTester tester) => tester.element(find.byType(Scaffold).first);
 
 void main() {
-  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    putServices();
+  });
   tearDown(() {
     toastification.managers.clear();
     Get.reset();
@@ -54,7 +40,7 @@ void main() {
       expect(theme.textTheme.bodyMedium!.fontFamily, startsWith('Poppins'));
       expect(theme.textTheme.bodyMedium!.color, AppColors.foreground);
       expect(theme.textTheme.headlineSmall!.fontFamily, 'Poppins_700');
-      expect(theme.textTheme.labelLarge!.fontFamily, 'Poppins_600');
+      expect(theme.textTheme.labelLarge!.fontFamily, 'Poppins_500');
     });
   });
 
@@ -107,7 +93,8 @@ void main() {
 
         expect(tester.widget<Text>(find.text('Judul')).style!.color, AppColors.onToast);
         expect(tester.widget<Text>(find.text('Pesan')).style!.color, AppColors.onToast);
-        final icon = tester.widget<Icon>(find.byType(Icon).first);
+        final toast = find.ancestor(of: find.text('Judul'), matching: find.byType(Row)).first;
+        final icon = tester.widget<Icon>(find.descendant(of: toast, matching: find.byType(Icon)).first);
         expect(icon.color!.toARGB32(), AppColors.onToast.toARGB32());
         final surfaces = tester
             .widgetList<Container>(find.ancestor(of: find.text('Judul'), matching: find.byType(Container)))

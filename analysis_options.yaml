@@ -10,4 +10,5 @@ analyzer:
 include: package:flutter_lints/flutter.yaml
 linter:
   rules:
-    
+    # get_cli names its route constants in upper case.
+    constant_identifier_names: false

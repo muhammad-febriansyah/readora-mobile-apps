@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as AppColors.splash, so the app opens without a flash of white. -->
+    <color name="splash_background">#FFFFFF</color>
+    <!-- Behind the Readora mark on Android 8 and newer launchers. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Tints the small notification icon, AppColors.primary. -->
+    <color name="notification_color">#016040</color>
+</resources>
