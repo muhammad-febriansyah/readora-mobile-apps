@@ -116,6 +116,8 @@ const msTexts = <String, String>{
   'Koleksi': 'Koleksi',
   'Selamat datang': 'Selamat datang',
   'Login Google belum tersedia': 'Log masuk Google belum tersedia',
+  'Gagal masuk dengan Google': 'Gagal log masuk dengan Google',
+  'Coba lagi, atau masuk dengan email.': 'Cuba lagi, atau log masuk dengan e-mel.',
   'Gunakan email dan kata sandi dulu.': 'Gunakan e-mel dan kata laluan dahulu.',
   'Gagal masuk': 'Gagal log masuk',
   'Masuk ke akun kamu': 'Log masuk ke akaun anda',

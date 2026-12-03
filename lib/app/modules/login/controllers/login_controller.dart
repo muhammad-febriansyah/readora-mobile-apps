@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart' show GoogleSignInException;
 
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/app_toast.dart';
@@ -66,8 +69,49 @@ class LoginController extends GetxController {
     }
   }
 
-  void signInWithGoogle() =>
+  final isSigningInWithGoogle = false.obs;
+
+  Future<void> signInWithGoogle() async {
+    if (!_auth.canUseGoogle) {
       AppToast.warning('Login Google belum tersedia'.tr, message: 'Gunakan email dan kata sandi dulu.'.tr);
+
+      return;
+    }
+
+    if (isSubmitting.value || isSigningInWithGoogle.value) {
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    isSigningInWithGoogle.value = true;
+
+    try {
+      final user = await _auth.loginWithGoogle();
+
+      if (user == null || isClosed) {
+        return;
+      }
+
+      AppToast.success('Selamat datang'.tr, message: user.name);
+      await Get.offAllNamed<void>(Routes.MAIN);
+    } on ApiException catch (error) {
+      if (isClosed) {
+        return;
+      }
+
+      if (error.code == 'signed_in_elsewhere') {
+        unawaited(_showSignedInElsewhere(error.message));
+      } else {
+        AppToast.error('Gagal masuk dengan Google'.tr, message: error.message);
+      }
+    } on GoogleSignInException catch (_) {
+      if (!isClosed) {
+        AppToast.error('Gagal masuk dengan Google'.tr, message: 'Coba lagi, atau masuk dengan email.'.tr);
+      }
+    } finally {
+      isSigningInWithGoogle.value = false;
+    }
+  }
 
   void openForgotPassword() => Get.toNamed<void>(Routes.FORGOT_PASSWORD, arguments: email.text.trim());
 

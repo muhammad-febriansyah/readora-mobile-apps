@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' hide Response;
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../data/models/app_user.dart';
 import '../../data/providers/api_exception.dart';
@@ -86,6 +87,44 @@ class AuthService extends GetxService {
         'code': ?code,
         'recovery_code': ?recoveryCode,
       });
+
+  /// Signs in, or creates an account, with a Google account picked on the
+  /// phone. Null when the reader closes the account picker. Throws an
+  /// [ApiException], or a [GoogleSignInException] when Google fails.
+  Future<AppUser?> loginWithGoogle() async {
+    final google = GoogleSignIn.instance;
+
+    if (!_isGoogleReady) {
+      await google.initialize(serverClientId: _config.googleServerClientId);
+      _isGoogleReady = true;
+    }
+
+    final String? idToken;
+
+    try {
+      idToken = (await google.authenticate()).authentication.idToken;
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+
+      rethrow;
+    }
+
+    // Readora keeps its own session, and the picker should ask again next time.
+    unawaited(google.signOut());
+
+    if (idToken == null) {
+      throw const GoogleSignInException(code: GoogleSignInExceptionCode.unknownError, description: 'No ID token.');
+    }
+
+    return _openSession('/auth/google', {'id_token': idToken});
+  }
+
+  /// Only Android has a Google client so far; iOS needs its own client ID.
+  bool get canUseGoogle => _config.googleServerClientId != null && defaultTargetPlatform == TargetPlatform.android;
+
+  bool _isGoogleReady = false;
 
   /// Creates an account and signs in. Throws an [ApiException] whose
   /// `fieldErrors` use the names of the API fields.

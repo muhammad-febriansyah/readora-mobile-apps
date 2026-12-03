@@ -66,11 +66,14 @@ class LoginView extends GetView<LoginController> {
             const SizedBox(height: 16),
             const AppDividerLabel(label: 'ATAU'),
             const SizedBox(height: 16),
-            AppButton(
-              label: 'Lanjutkan dengan Google'.tr,
-              leading: const GoogleLogo(),
-              variant: AppButtonVariant.outline,
-              onPressed: controller.signInWithGoogle,
+            Obx(
+              () => AppButton(
+                label: 'Lanjutkan dengan Google'.tr,
+                leading: const GoogleLogo(),
+                variant: AppButtonVariant.outline,
+                isLoading: controller.isSigningInWithGoogle.value,
+                onPressed: controller.signInWithGoogle,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(

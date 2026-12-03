@@ -115,6 +115,8 @@ const enTexts = <String, String>{
   'Koleksi': 'Library',
   'Selamat datang': 'Welcome',
   'Login Google belum tersedia': 'Google sign in is not available yet',
+  'Gagal masuk dengan Google': 'Google sign-in failed',
+  'Coba lagi, atau masuk dengan email.': 'Try again, or sign in with email.',
   'Gunakan email dan kata sandi dulu.': 'Use your email and password for now.',
   'Gagal masuk': 'Could not sign in',
   'Masuk ke akun kamu': 'Sign in to your account',
