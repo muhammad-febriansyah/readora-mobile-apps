@@ -2,6 +2,8 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Push notifications. iOS has no Firebase config yet.
+    id("com.google.gms.google-services")
 }
 
 android {

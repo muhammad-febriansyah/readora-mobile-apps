@@ -67,6 +67,31 @@ class AccountRepository {
   Future<void> requestRefund(int orderId, String reason) =>
       guardApi(() => _api.post<void>('/orders/$orderId/refund', data: {'reason': reason}));
 
+  /// Only place names. The coordinates never leave the phone.
+  Future<void> updateLocation({String? city, String? province, String? country, String? countryCode}) => guardApi(
+    () => _api.put<void>(
+      '/me/location',
+      data: {'city': city, 'province': province, 'country': country, 'country_code': countryCode},
+    ),
+  );
+
+  Future<void> removeLocation() => guardApi(() => _api.delete<void>('/me/location'));
+
+  /// Lets the server send push notifications to this phone. [platform] is
+  /// `android` or `ios`.
+  Future<void> registerDevice({required String token, required String platform}) =>
+      guardApi(() => _api.put<void>('/devices', data: {'token': token, 'platform': platform}));
+
+  /// Stops push notifications to this phone. Signing out passes the
+  /// [sessionToken] that the phone already forgot, before the server ends it.
+  Future<void> removeDevice(String token, {String? sessionToken}) => guardApi(
+    () => _api.delete<void>(
+      '/devices',
+      data: {'token': token},
+      options: sessionToken == null ? null : Options(headers: {'Authorization': 'Bearer $sessionToken'}),
+    ),
+  );
+
   Future<List<LeaderboardRow>> leaderboard({required bool isThisWeek}) async {
     final body = await _get('/leaderboard', {'period': isThisWeek ? 'week' : 'all'});
 

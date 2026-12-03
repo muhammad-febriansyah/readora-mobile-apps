@@ -13,12 +13,15 @@ import 'app/core/services/app_preferences.dart';
 import 'app/core/services/app_update_service.dart';
 import 'app/core/services/auth_service.dart';
 import 'app/core/services/language_service.dart';
+import 'app/core/services/location_service.dart';
 import 'app/core/services/playback_service.dart';
+import 'app/core/services/push_service.dart';
 import 'app/core/services/reader_settings.dart';
 import 'app/core/services/site_service.dart';
 import 'app/core/theme/app_scroll_behavior.dart';
 import 'app/core/theme/app_theme.dart';
 import 'app/data/providers/api_client.dart';
+import 'app/data/repositories/account_repository.dart';
 import 'app/data/repositories/reading_repository.dart';
 import 'app/routes/app_pages.dart';
 import 'app/routes/auth_guard.dart';
@@ -36,6 +39,12 @@ Future<void> main() async {
   final auth = Get.put(AuthService(api: api, config: config, preferences: preferences), permanent: true);
   final reading = ReadingRepository(api);
   final tracker = Get.put(ActivityTracker(reading), permanent: true);
+  final account = AccountRepository(api);
+  Get.put(LocationService(account: account, auth: auth, preferences: preferences), permanent: true);
+  final push = Get.put(
+    PushService(account: account, auth: auth, language: language, preferences: preferences),
+    permanent: true,
+  );
   final (playback, update, _, _) = await (
     PlaybackService.start(repository: reading, tracker: tracker, config: config),
     AppUpdateService.start(site: site, preferences: preferences),
@@ -58,6 +67,9 @@ Future<void> main() async {
 
   // Every start and every hot restart begins with the splash screen.
   runApp(const ReadoraApp(initialRoute: Routes.SPLASH));
+
+  // After runApp, so Firebase never delays the first frame.
+  unawaited(push.start());
 }
 
 class ReadoraApp extends StatelessWidget {

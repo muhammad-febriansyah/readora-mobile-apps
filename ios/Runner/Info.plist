@@ -54,6 +54,8 @@
 	<string>Readora memakai kamera untuk foto profil dan foto komentar kamu.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Readora menyimpan kartu aktivitas baca ke galeri kamu.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Readora memakai lokasi perkiraan untuk mengetahui kota dan provinsi pembaca. Koordinat tidak disimpan.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Readora membuka galeri untuk memilih foto profil dan foto komentar kamu.</string>
 	<key>UIApplicationSceneManifest</key>

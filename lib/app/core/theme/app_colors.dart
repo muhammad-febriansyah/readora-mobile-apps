@@ -63,5 +63,6 @@ abstract final class AppColors {
   static const toastSuccess = Color(0xFF15803D);
   static const toastWarning = Color(0xFFCF4805);
   static const toastError = Color(0xFFDC2626);
+  static const toastInfo = Color(0xFF1D4ED8);
   static const onToast = Color(0xFFFFFFFF);
 }

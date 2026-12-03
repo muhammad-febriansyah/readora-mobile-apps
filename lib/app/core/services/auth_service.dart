@@ -41,6 +41,10 @@ class AuthService extends GetxService {
   final user = Rxn<AppUser>();
   String? _token;
 
+  /// Runs when the reader signs out on this phone, with the session token that
+  /// the server still accepts at that moment. Its errors never stop the sign out.
+  Future<void> Function(String sessionToken)? onSignOut;
+
   bool get isSignedIn => user.value != null;
 
   String? get avatarUrl => _config.mediaUrl(user.value?.avatarUrl);
@@ -130,6 +134,13 @@ class AuthService extends GetxService {
 
     if (token == null) {
       return;
+    }
+
+    // Before the server ends the session, so these requests are still accepted.
+    try {
+      await onSignOut?.call(token);
+    } catch (error) {
+      debugPrint('The sign out cleanup failed: ${error.runtimeType}');
     }
 
     try {

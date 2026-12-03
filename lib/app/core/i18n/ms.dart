@@ -1057,4 +1057,9 @@ const msTexts = <String, String>{
   'Ketuk kartu untuk membalik': 'Ketik kad untuk menterbalikkannya',
   'Umum': 'Umum',
   'Diperbarui @date': 'Dikemas kini @date',
+  'Bantu kami mengenal pembaca': 'Bantu kami mengenali pembaca',
+  'Hanya lokasi perkiraan, bukan lokasi persis.': 'Hanya lokasi anggaran, bukan lokasi tepat.',
+  'Kami ingin tahu dari daerah mana pembaca Readora berasal. Yang disimpan hanya kabupaten/kota, provinsi, dan negara. Titik lokasimu tidak dikirim dan tidak disimpan.': 'Kami ingin tahu dari kawasan mana pembaca Readora berasal. Yang disimpan hanya daerah/bandar, negeri, dan negara. Lokasi tepat anda tidak dihantar dan tidak disimpan.',
+  'Izinkan': 'Benarkan',
+  'Akses lokasi belum diizinkan': 'Akses lokasi belum dibenarkan',
 };

@@ -1054,4 +1054,9 @@ const enTexts = <String, String>{
   'Ketuk kartu untuk membalik': 'Tap the card to flip it',
   'Umum': 'General',
   'Diperbarui @date': 'Updated @date',
+  'Bantu kami mengenal pembaca': 'Help us get to know our readers',
+  'Hanya lokasi perkiraan, bukan lokasi persis.': 'Only an approximate location, not your exact one.',
+  'Kami ingin tahu dari daerah mana pembaca Readora berasal. Yang disimpan hanya kabupaten/kota, provinsi, dan negara. Titik lokasimu tidak dikirim dan tidak disimpan.': 'We would like to know where Readora readers come from. We only save your city or regency, province, and country. Your exact location is never sent or saved.',
+  'Izinkan': 'Allow',
+  'Akses lokasi belum diizinkan': 'Location access is not allowed yet',
 };
