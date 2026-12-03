@@ -126,20 +126,18 @@ class _Face extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: isBackShown ? AppColors.success : AppColors.accent,
-                      borderRadius: AppRadius.fullAll,
-                    ),
-                    child: Text(
-                      isBackShown ? 'Jawaban'.tr : 'Pertanyaan'.tr,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isBackShown ? AppColors.onSuccess : AppColors.onAccent,
-                      ),
-                    ),
+                  // The book names the front. The back still says it is the answer.
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (card.book?.title case final title?)
+                        _Pill(label: title, color: AppColors.accent, textColor: AppColors.onAccent),
+                      if (isBackShown)
+                        _Pill(label: 'Jawaban'.tr, color: AppColors.success, textColor: AppColors.onSuccess)
+                      else if (card.book == null)
+                        _Pill(label: 'Pertanyaan'.tr, color: AppColors.accent, textColor: AppColors.onAccent),
+                    ],
                   ),
                   const SizedBox(height: 20),
                   Expanded(
@@ -182,6 +180,28 @@ class _Face extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label, required this.color, required this.textColor});
+
+  final String label;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.fullAll),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: textColor),
       ),
     );
   }

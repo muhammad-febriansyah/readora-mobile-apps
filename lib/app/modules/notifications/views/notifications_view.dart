@@ -65,7 +65,21 @@ class NotificationsView extends GetView<NotificationsController> {
       backdrop: const ColoredBox(color: AppColors.background),
       onRefresh: controller.reload,
       onEnd: controller.loadMore,
-      header: AppPageBar(title: 'Notifikasi'.tr, color: AppColors.foreground, buttonColor: AppColors.card),
+      header: AppPageBar(
+        title: 'Notifikasi'.tr,
+        color: AppColors.foreground,
+        buttonColor: AppColors.card,
+        action: Obx(
+          () => controller.list.value != null && controller.hasUnread
+              ? AppRoundButton(
+                  tooltip: 'Tandai semua dibaca'.tr,
+                  background: AppColors.card,
+                  onTap: controller.markAllRead,
+                  child: const Icon(Icons.done_all_rounded, size: 20, color: AppColors.foreground),
+                )
+              : const SizedBox(width: 44),
+        ),
+      ),
       children: [
         Obx(() {
           final list = controller.list.value;
@@ -141,11 +155,17 @@ class _Tile extends StatelessWidget {
   final bool isFirst;
   final VoidCallback onTap;
 
+  /// The icon and its colors, by what the notification is about.
+  static (IconData, Color, Color) _look(NotificationItem item) => switch (item.kind) {
+    NotificationKind.announcement when item.bookSlug != null => (Iconsax.book_1, AppColors.accent, AppColors.onAccent),
+    NotificationKind.announcement => (Iconsax.notification, AppColors.info, AppColors.onInfo),
+  };
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: AppColors.mutedForeground);
-    final isBook = item.bookSlug != null;
+    final (icon, background, foreground) = _look(item);
 
     return Semantics(
       label: item.isRead ? null : 'Belum dibaca'.tr,
@@ -163,15 +183,8 @@ class _Tile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: isBook ? AppColors.accent : AppColors.info,
-                  borderRadius: AppRadius.mdAll,
-                ),
-                child: Icon(
-                  isBook ? Iconsax.book_1 : Iconsax.notification,
-                  size: 20,
-                  color: isBook ? AppColors.onAccent : AppColors.onInfo,
-                ),
+                decoration: BoxDecoration(color: background, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, size: 20, color: foreground),
               ),
               Expanded(
                 child: Column(

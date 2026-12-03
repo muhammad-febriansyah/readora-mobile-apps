@@ -3,13 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../data/models/account.dart';
 
-/// The first letter of a reader on a soft color picked from the name.
+/// The photo of a reader, or the first letter on a soft color picked from the name.
 class LeaderboardAvatar extends StatelessWidget {
-  const LeaderboardAvatar({super.key, required this.name, this.size = 36, this.ring});
+  const LeaderboardAvatar({super.key, required this.name, this.size = 36, this.ring, this.imageUrl});
 
   static const _palette = [
     (Color(0xFF1D4ED8), Color(0xFFE5EDFD)),
@@ -26,26 +27,35 @@ class LeaderboardAvatar extends StatelessWidget {
   /// A border around the circle, for the reader's own place.
   final Color? ring;
 
+  /// As the API sends it. Null shows the first letter.
+  final String? imageUrl;
+
   @override
   Widget build(BuildContext context) {
     final trimmed = name.trim();
     final (ink, tint) = _palette[trimmed.codeUnits.fold(0, (sum, unit) => sum + unit) % _palette.length];
+    final photo = Get.find<AppConfig>().mediaUrl(imageUrl);
+    final initial = Center(
+      child: Text(
+        trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(),
+        textScaler: TextScaler.noScaling,
+        style: GoogleFonts.poppins(fontSize: size * 0.4, fontWeight: FontWeight.w600, color: ink),
+      ),
+    );
 
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: tint,
-          shape: BoxShape.circle,
-          border: ring == null ? null : Border.all(color: ring!, width: 2.5),
-        ),
-        child: Text(
-          trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(),
-          textScaler: TextScaler.noScaling,
-          style: GoogleFonts.poppins(fontSize: size * 0.4, fontWeight: FontWeight.w600, color: ink),
-        ),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+        foregroundDecoration: ring == null
+            ? null
+            : BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: ring!, width: 2.5),
+              ),
+        child: photo == null ? initial : Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => initial),
       ),
     );
   }
@@ -151,6 +161,7 @@ class _Place extends StatelessWidget {
                 padding: EdgeInsets.only(top: place == 1 ? 14 : 0),
                 child: LeaderboardAvatar(
                   name: row.name,
+                  imageUrl: row.avatarUrl,
                   size: place == 1 ? 54 : 46,
                   ring: row.isMe ? AppColors.onPrimary : null,
                 ),
@@ -223,7 +234,7 @@ class LeaderboardRowTile extends StatelessWidget {
                 style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF9A9DA3)),
               ),
             ),
-            LeaderboardAvatar(name: row.name),
+            LeaderboardAvatar(name: row.name, imageUrl: row.avatarUrl),
             Expanded(
               child: Text(
                 row.isMe ? '${row.name} (${'kamu'.tr})' : row.name,
@@ -279,7 +290,7 @@ class LeaderboardMyPlace extends StatelessWidget {
                     style: style.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                LeaderboardAvatar(name: row.name),
+                LeaderboardAvatar(name: row.name, imageUrl: row.avatarUrl),
                 Expanded(
                   child: Text('${row.name} (${'kamu'.tr})', maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
                 ),

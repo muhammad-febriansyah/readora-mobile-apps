@@ -9,6 +9,7 @@ class AccountOverview {
     required this.interestsCount,
     this.highlightsCount = 0,
     required this.unreadNotifications,
+    this.aiTokenBalance,
     this.membership,
     this.priceFrom,
     this.lastOrder,
@@ -19,6 +20,7 @@ class AccountOverview {
     final membership = json['membership'];
     final order = json['last_order'];
     final price = json['price_from'];
+    final tokens = json['ai_token_balance'];
 
     return AccountOverview(
       streakDays: number('streak_days'),
@@ -27,6 +29,7 @@ class AccountOverview {
       interestsCount: number('interests_count'),
       highlightsCount: number('highlights_count'),
       unreadNotifications: number('unread_notifications'),
+      aiTokenBalance: tokens is int ? tokens : null,
       membership: membership is Map<String, dynamic> ? MembershipInfo.tryParse(membership) : null,
       priceFrom: price is int ? price : null,
       lastOrder: order is Map<String, dynamic> ? LastOrder.tryParse(order) : null,
@@ -39,6 +42,9 @@ class AccountOverview {
   final int interestsCount;
   final int highlightsCount;
   final int unreadNotifications;
+
+  /// Libbi tokens the reader can spend. Null from older servers.
+  final int? aiTokenBalance;
 
   /// Null for readers without a membership.
   final MembershipInfo? membership;
@@ -132,8 +138,9 @@ class SeatPlan {
       members: listOf(json['members'], (item) {
         final id = item['id'];
         final name = item['name'];
+        final avatar = item['avatar_url'];
 
-        return id is int && name is String ? (id: id, name: name) : null;
+        return id is int && name is String ? (id: id, name: name, avatarUrl: avatar is String ? avatar : null) : null;
       }),
       invites: listOf(json['invites'], (item) {
         final id = item['id'];
@@ -145,7 +152,7 @@ class SeatPlan {
   }
 
   final int seats;
-  final List<({int id, String name})> members;
+  final List<({int id, String name, String? avatarUrl})> members;
   final List<({int id, String code})> invites;
 
   /// The owner, everyone who joined, and the open invitations.
@@ -166,6 +173,7 @@ class OrderItem {
     this.refundStatus,
     this.paidAt,
     this.createdAt,
+    this.refund,
   });
 
   static OrderItem? tryParse(Map<String, dynamic> json) {
@@ -173,7 +181,9 @@ class OrderItem {
     final number = json['order_number'];
     final total = json['total'];
     final status = json['status'];
-    final refund = json['refund_status'];
+    final refundJson = json['refund'];
+    final refund = refundJson is Map<String, dynamic> ? OrderRefund.tryParse(refundJson) : null;
+    final refundStatus = json['refund_status'];
     // Top-ups of Libbi have no plan.
     final product = json['plan'] ?? json['top_up'];
     final name = product is Map ? product['name'] : null;
@@ -188,9 +198,10 @@ class OrderItem {
             discount: amount('discount'),
             total: total,
             status: status,
-            refundStatus: refund is String ? refund : null,
+            refundStatus: refundStatus is String ? refundStatus : refund?.status,
             paidAt: DateTime.tryParse('${json['paid_at']}')?.toLocal(),
             createdAt: DateTime.tryParse('${json['created_at']}')?.toLocal(),
+            refund: refund,
           )
         : null;
   }
@@ -205,18 +216,75 @@ class OrderItem {
   final String? refundStatus;
   final DateTime? paidAt;
   final DateTime? createdAt;
+
+  /// The latest refund request. Null when none was made, or from older servers.
+  final OrderRefund? refund;
+}
+
+class OrderRefund {
+  const OrderRefund({
+    required this.status,
+    this.reason,
+    this.adminNote,
+    this.requestedAt,
+    this.processedAt,
+    this.refundedAt,
+  });
+
+  static OrderRefund? tryParse(Map<String, dynamic> json) {
+    final status = json['status'];
+    final reason = json['reason'];
+    final note = json['admin_note'];
+    DateTime? time(String key) => DateTime.tryParse('${json[key]}')?.toLocal();
+
+    return status is String
+        ? OrderRefund(
+            status: status,
+            reason: reason is String ? reason : null,
+            adminNote: note is String && note.trim().isNotEmpty ? note.trim() : null,
+            requestedAt: time('requested_at'),
+            processedAt: time('processed_at'),
+            refundedAt: time('refunded_at'),
+          )
+        : null;
+  }
+
+  /// `pending`, `approved`, or `rejected`.
+  final String status;
+  final String? reason;
+
+  /// Why the refund was rejected.
+  final String? adminNote;
+  final DateTime? requestedAt;
+
+  /// When it was approved or rejected.
+  final DateTime? processedAt;
+  final DateTime? refundedAt;
 }
 
 class LeaderboardRow {
-  const LeaderboardRow({required this.rank, required this.name, required this.count, required this.isMe});
+  const LeaderboardRow({
+    required this.rank,
+    required this.name,
+    required this.count,
+    required this.isMe,
+    this.avatarUrl,
+  });
 
   static LeaderboardRow? tryParse(Map<String, dynamic> json) {
     final rank = json['rank'];
     final name = json['name'];
     final count = json['finished_count'];
+    final avatar = json['avatar_url'];
 
     return rank is int && name is String && count is int
-        ? LeaderboardRow(rank: rank, name: name, count: count, isMe: json['is_me'] == true)
+        ? LeaderboardRow(
+            rank: rank,
+            name: name,
+            count: count,
+            isMe: json['is_me'] == true,
+            avatarUrl: avatar is String ? avatar : null,
+          )
         : null;
   }
 
@@ -224,6 +292,15 @@ class LeaderboardRow {
   final String name;
   final int count;
   final bool isMe;
+  final String? avatarUrl;
+}
+
+/// What a notification is about. Kinds this app does not know yet look like an announcement.
+enum NotificationKind {
+  announcement;
+
+  static NotificationKind of(Object? type) =>
+      NotificationKind.values.firstWhere((kind) => kind.name == type, orElse: () => NotificationKind.announcement);
 }
 
 class NotificationItem {
@@ -232,6 +309,7 @@ class NotificationItem {
     required this.title,
     required this.body,
     required this.isRead,
+    this.kind = NotificationKind.announcement,
     this.linkUrl,
     this.publishedAt,
   });
@@ -248,6 +326,7 @@ class NotificationItem {
             title: title,
             body: body is String ? body : '',
             isRead: json['is_read'] == true,
+            kind: NotificationKind.of(json['type']),
             linkUrl: link is String ? link : null,
             publishedAt: DateTime.tryParse('${json['published_at']}')?.toLocal(),
           )
@@ -258,14 +337,22 @@ class NotificationItem {
   final String title;
   final String body;
   final bool isRead;
+  final NotificationKind kind;
   final String? linkUrl;
   final DateTime? publishedAt;
 
   /// Null unless it leads to a book page of the web app.
   String? get bookSlug => HomeBanner(title: title, linkUrl: linkUrl).bookSlug;
 
-  NotificationItem asRead() =>
-      NotificationItem(id: id, title: title, body: body, isRead: true, linkUrl: linkUrl, publishedAt: publishedAt);
+  NotificationItem asRead() => NotificationItem(
+    id: id,
+    title: title,
+    body: body,
+    isRead: true,
+    kind: kind,
+    linkUrl: linkUrl,
+    publishedAt: publishedAt,
+  );
 }
 
 class FaqItem {
@@ -291,7 +378,7 @@ class FaqItem {
 }
 
 class BlockedUser {
-  const BlockedUser({required this.id, required this.name, this.avatarUrl});
+  const BlockedUser({required this.id, required this.name, this.avatarUrl, this.blockedAt});
 
   static BlockedUser? tryParse(Map<String, dynamic> json) {
     final id = json['id'];
@@ -299,11 +386,19 @@ class BlockedUser {
     final avatar = json['avatar_url'];
 
     return id is int && name is String
-        ? BlockedUser(id: id, name: name, avatarUrl: avatar is String ? avatar : null)
+        ? BlockedUser(
+            id: id,
+            name: name,
+            avatarUrl: avatar is String ? avatar : null,
+            blockedAt: DateTime.tryParse('${json['blocked_at']}')?.toLocal(),
+          )
         : null;
   }
 
   final int id;
   final String name;
   final String? avatarUrl;
+
+  /// Null from older servers.
+  final DateTime? blockedAt;
 }

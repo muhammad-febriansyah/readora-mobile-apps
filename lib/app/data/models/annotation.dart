@@ -56,17 +56,34 @@ class Annotation {
 }
 
 class Flashcard {
-  const Flashcard({required this.id, required this.front, required this.back});
+  const Flashcard({required this.id, required this.front, required this.back, this.book});
 
   static Flashcard? tryParse(Map<String, dynamic> json) {
     final id = json['id'];
     final front = json['front'];
     final back = json['back'];
+    final book = json['book'];
+    final bookId = book is Map ? book['id'] : null;
+    final slug = book is Map ? book['slug'] : null;
+    final title = book is Map ? book['title'] : null;
+    final cover = book is Map ? book['cover_url'] : null;
 
-    return id is int && front is String && back is String ? Flashcard(id: id, front: front, back: back) : null;
+    return id is int && front is String && back is String
+        ? Flashcard(
+            id: id,
+            front: front,
+            back: back,
+            book: bookId is int && slug is String && title is String
+                ? (id: bookId, slug: slug, title: title, coverUrl: cover is String ? cover : null)
+                : null,
+          )
+        : null;
   }
 
   final int id;
   final String front;
   final String back;
+
+  /// The book the card was made from. Null for cards of no book, or from older servers.
+  final ({int id, String slug, String title, String? coverUrl})? book;
 }

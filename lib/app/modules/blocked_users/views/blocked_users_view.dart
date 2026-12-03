@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
+import '../../../core/utils/time_ago.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/account.dart';
 import '../controllers/blocked_users_controller.dart';
@@ -116,6 +117,9 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final blockedAt = user.blockedAt;
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -126,11 +130,18 @@ class _Row extends StatelessWidget {
         children: [
           AppAvatar(name: user.name, imageUrl: avatarUrl, size: 42),
           Expanded(
-            child: Text(
-              user.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                if (blockedAt != null)
+                  Text(
+                    'Diblokir @time'.trParams({'time': TimeAgo.of(blockedAt)}),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: AppColors.mutedForeground),
+                  ),
+              ],
             ),
           ),
           AppButton(

@@ -6,12 +6,22 @@ import '../theme/app_radius.dart';
 
 /// A choice on the green header: white when it is selected.
 class AppHeaderPill extends StatelessWidget {
-  const AppHeaderPill({super.key, required this.label, required this.isSelected, required this.onTap, this.icon});
+  const AppHeaderPill({
+    super.key,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    this.icon,
+    this.isCompact = false,
+  });
 
   final String label;
   final IconData? icon;
   final bool isSelected;
   final VoidCallback onTap;
+
+  /// Less room at the sides, for many pills in one row.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +38,7 @@ class AppHeaderPill extends StatelessWidget {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+            padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 15),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,

@@ -101,13 +101,28 @@ class AccountRepository {
   Future<void> showOnLeaderboard({required bool isShown}) =>
       guardApi(() => _api.put<void>('/me/leaderboard', data: {'show_on_leaderboard': isShown}));
 
-  Future<Paged<NotificationItem>> notifications({int page = 1}) async {
+  /// [unreadCount] is null from older servers.
+  Future<({Paged<NotificationItem> page, int? unreadCount})> notifications({int page = 1}) async {
     final body = await _get('/notifications', {'page': page});
+    final meta = body['meta'];
+    final unread = meta is Map ? meta['unread_count'] : null;
 
-    return Paged.fromBody(body, listOf(body['data'], NotificationItem.tryParse), page: page);
+    return (
+      page: Paged.fromBody(body, listOf(body['data'], NotificationItem.tryParse), page: page),
+      unreadCount: unread is int ? unread : null,
+    );
   }
 
   Future<void> markRead(int id) => guardApi(() => _api.post<void>('/notifications/$id/read'));
+
+  /// What is still unread afterwards, usually 0.
+  Future<int> markAllRead() async {
+    final response = await guardApi(() => _api.post<Map<String, dynamic>>('/notifications/read-all'));
+    final data = response.data?['data'];
+    final unread = data is Map ? data['unread_count'] : null;
+
+    return unread is int ? unread : 0;
+  }
 
   Future<List<FaqItem>> faqs() async => listOf((await _get('/faqs'))['data'], FaqItem.tryParse);
 

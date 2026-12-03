@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/utils/date_text.dart';
+import '../../../core/utils/number_text.dart';
 import '../../../core/utils/rupiah.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/models/account.dart';
@@ -124,7 +125,15 @@ class ProfileView extends GetView<ProfileController> {
                 ),
               _MenuRow(icon: Iconsax.receipt_2, label: 'Pesanan'.tr, onTap: controller.openOrders),
               _MenuRow(icon: Iconsax.cup, label: 'Papan peringkat'.tr, onTap: controller.openLeaderboard),
-              _MenuRow(icon: Iconsax.coin, label: 'Token Libbi'.tr, onTap: controller.openAiTokens),
+              _MenuRow(
+                icon: Iconsax.coin,
+                label: 'Token Libbi'.tr,
+                value: switch (overview?.aiTokenBalance) {
+                  final balance? => NumberText.compact(balance),
+                  null => null,
+                },
+                onTap: controller.openAiTokens,
+              ),
               _MenuRow(icon: Iconsax.gift, label: 'Afiliasi'.tr, onTap: controller.openAffiliate),
             ],
           ),

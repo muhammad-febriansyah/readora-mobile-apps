@@ -8,16 +8,20 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/widgets/widgets.dart';
 import '../controllers/streak_controller.dart';
+import 'widgets/activity_habits_tab.dart';
 import 'widgets/activity_history_tab.dart';
 import 'widgets/activity_month_tab.dart';
 import 'widgets/activity_share.dart';
 import 'widgets/activity_week_tab.dart';
 
-/// Reading activity in three views: what, this week, and this month.
+/// Reading activity in four views: what, this week, this month, and the reading habits.
 class StreakView extends GetView<StreakController> {
   const StreakView({super.key});
 
   static const _overscroll = 400.0;
+
+  /// How far the green reaches under the first card below the reading style.
+  static const _greenUnderCard = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -54,13 +58,7 @@ class StreakView extends GetView<StreakController> {
                     padding: EdgeInsets.fromLTRB(16, padding.top + 6, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Bar(controller: controller),
-                        const SizedBox(height: 14),
-                        _Tabs(controller: controller),
-                        const SizedBox(height: 18),
-                        Obx(() => _content(context)),
-                      ],
+                      children: [Obx(() => _top(padding.top)), Obx(() => _content(context))],
                     ),
                   ),
                 ],
@@ -69,6 +67,45 @@ class StreakView extends GetView<StreakController> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The bar and the tabs. The habits add the reading style, with the green grown under it.
+  Widget _top(double statusBar) {
+    final habits = controller.habits.value;
+    final hasStyle =
+        controller.tab.value == ActivityTab.habits &&
+        controller.error.value == null &&
+        habits != null &&
+        ActivityHabitsHero.titleOf(habits) != null;
+    final top = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Bar(controller: controller),
+        const SizedBox(height: 14),
+        _Tabs(controller: controller),
+        const SizedBox(height: 18),
+        if (hasStyle) ...[ActivityHabitsHero(habits: habits), const SizedBox(height: 34)],
+      ],
+    );
+
+    if (!hasStyle) {
+      return top;
+    }
+
+    // Starts where the usual green starts, so its books line up with it and cover it.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          top: -(_overscroll + statusBar + 6),
+          left: -16,
+          right: -16,
+          bottom: -_greenUnderCard,
+          child: const AppGreenBackdrop(),
+        ),
+        top,
+      ],
     );
   }
 
@@ -90,6 +127,7 @@ class StreakView extends GetView<StreakController> {
       ActivityTab.history => ActivityHistoryTab(controller: controller),
       ActivityTab.week => ActivityWeekTab(controller: controller),
       ActivityTab.month => ActivityMonthTab(controller: controller),
+      ActivityTab.habits => ActivityHabitsTab(controller: controller),
     };
   }
 }
@@ -167,17 +205,19 @@ class _Tabs extends StatelessWidget {
       maxScaleFactor: 1.3,
       child: Obx(
         () => Row(
-          spacing: 8,
+          spacing: 6,
           children: [
             for (final (tab, label) in const [
               (ActivityTab.history, 'Riwayat'),
               (ActivityTab.week, 'Minggu'),
               (ActivityTab.month, 'Bulan'),
+              (ActivityTab.habits, 'Kebiasaan'),
             ])
               Expanded(
                 child: AppHeaderPill(
                   label: label.tr,
                   isSelected: controller.tab.value == tab,
+                  isCompact: true,
                   onTap: () => controller.show(tab),
                 ),
               ),

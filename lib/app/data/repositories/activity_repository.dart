@@ -83,6 +83,28 @@ class ActivityRepository {
     return ActivityDay(items: listOf(body['data'], ActivityItem.tryParse), totalSeconds: _int(body['total_seconds']));
   }
 
+  /// The last 30 days: topics and the hours of the day.
+  Future<ActivityHabits> habits() async {
+    final body = await _get('/activity/habits', const {});
+    final data = body['data'];
+    final json = data is Map<String, dynamic> ? data : const <String, dynamic>{};
+    final hours = json['hours'];
+    final peak = json['peak_hours'];
+    final peakStart = peak is Map ? peak['start'] : null;
+    final peakEnd = peak is Map ? peak['end'] : null;
+    final part = json['part_of_day'];
+
+    return ActivityHabits(
+      days: json['days'] is int ? json['days'] as int : 30,
+      totalMinutes: _int(json['total_minutes']),
+      topics: listOf(json['topics'], HabitTopic.tryParse),
+      hours: [for (var hour = 0; hour < 24; hour++) hours is List && hour < hours.length ? _int(hours[hour]) : 0],
+      peakStart: peakStart is int ? peakStart % 24 : null,
+      peakEnd: peakEnd is int ? peakEnd % 24 : null,
+      partOfDay: part is String ? part : null,
+    );
+  }
+
   Future<void> deleteAll() => guardApi(() => _api.delete<void>('/activity'));
 
   Future<Map<String, dynamic>> _get(String path, Map<String, Object> query) async {

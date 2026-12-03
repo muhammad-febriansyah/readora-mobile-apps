@@ -125,3 +125,80 @@ class ActivityDay {
   final List<ActivityItem> items;
   final int totalSeconds;
 }
+
+/// One topic of the habits, with its share of the reading time.
+class HabitTopic {
+  const HabitTopic({required this.name, required this.minutes, required this.share, required this.isOther, this.id});
+
+  static HabitTopic? tryParse(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final minutes = json['minutes'];
+    final share = json['share'];
+
+    return name is String
+        ? HabitTopic(
+            id: id is int ? id : null,
+            name: name,
+            minutes: minutes is num ? minutes.round() : 0,
+            share: share is num ? share.round().clamp(0, 100) : 0,
+            isOther: json['is_other'] == true,
+          )
+        : null;
+  }
+
+  /// Null for the bucket of the remaining topics.
+  final int? id;
+
+  /// In the language of the app, also for the remaining topics.
+  final String name;
+  final int minutes;
+
+  /// Percent of all reading time.
+  final int share;
+  final bool isOther;
+}
+
+/// When of the day the reader reads, and which topics (`GET /activity/habits`).
+class ActivityHabits {
+  const ActivityHabits({
+    required this.days,
+    required this.totalMinutes,
+    required this.topics,
+    required this.hours,
+    this.peakStart,
+    this.peakEnd,
+    this.partOfDay,
+  });
+
+  final int days;
+  final int totalMinutes;
+  final List<HabitTopic> topics;
+
+  /// Minutes in each local hour, 0 to 23. All zero until hours were recorded.
+  final List<int> hours;
+
+  /// The busiest hours. [peakEnd] is not included and may wrap past midnight, such as 23 to 1.
+  final int? peakStart;
+  final int? peakEnd;
+
+  /// `morning`, `afternoon`, `evening`, or `night`.
+  final String? partOfDay;
+
+  bool get hasHours => hours.any((minutes) => minutes > 0);
+
+  /// The most read topic that is not the bucket of the rest.
+  HabitTopic? get topTopic => topics.where((topic) => !topic.isOther).firstOrNull;
+
+  /// Whether [hour] lies in the busiest hours.
+  bool isPeak(int hour) {
+    final start = peakStart;
+    final end = peakEnd;
+
+    if (start == null || end == null) {
+      return false;
+    }
+
+    return start < end ? hour >= start && hour < end : hour >= start || hour < end;
+  }
+}

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/utils/date_text.dart';
@@ -129,6 +130,7 @@ class _Seats extends StatelessWidget {
     final owner = controller.auth.user.value;
     final empty = (seats.seats - seats.taken).clamp(0, seats.seats);
     final latestInvite = seats.invites.lastOrNull;
+    final config = Get.find<AppConfig>();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -166,10 +168,10 @@ class _Seats extends StatelessWidget {
                     status: 'Pemilik'.tr,
                     statusColor: AppColors.primary,
                   ),
-                  for (final (:id, :name) in seats.members)
+                  for (final (:id, :name, :avatarUrl) in seats.members)
                     _Slot(
                       width: width,
-                      avatar: AppAvatar(name: name, size: 62),
+                      avatar: AppAvatar(name: name, imageUrl: config.mediaUrl(avatarUrl), size: 62),
                       name: name,
                       status: 'Bergabung'.tr,
                       statusColor: AppColors.onInfo,

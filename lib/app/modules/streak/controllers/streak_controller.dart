@@ -9,7 +9,7 @@ import '../../../data/providers/api_exception.dart';
 import '../../../data/repositories/activity_repository.dart';
 import '../../../routes/app_links.dart';
 
-enum ActivityTab { history, week, month }
+enum ActivityTab { history, week, month, habits }
 
 /// The reading activity: what was read, how long, and on which days.
 class StreakController extends GetxController {
@@ -37,10 +37,14 @@ class StreakController extends GetxController {
 
   DateTime? _dayMonth;
 
+  /// The last 30 days by topic and hour. Null until loaded.
+  final habits = Rxn<ActivityHabits>();
+
   int _historyRequest = 0;
   int _weekRequest = 0;
   int _monthRequest = 0;
   int _dayRequest = 0;
+  int _habitsRequest = 0;
 
   DateTime get _thisMonth => DateTime(DateTime.now().year, DateTime.now().month);
 
@@ -55,6 +59,7 @@ class StreakController extends GetxController {
     ActivityTab.history => history.value != null,
     ActivityTab.week => week.value != null,
     ActivityTab.month => month.value != null,
+    ActivityTab.habits => habits.value != null,
   };
 
   @override
@@ -103,6 +108,7 @@ class StreakController extends GetxController {
     ActivityTab.history => _fetchHistory(),
     ActivityTab.week => _fetchWeek(),
     ActivityTab.month => _fetchMonth(),
+    ActivityTab.habits => _fetchHabits(),
   };
 
   Future<String?> _fetchHistory() async {
@@ -235,6 +241,18 @@ class StreakController extends GetxController {
     }
   }
 
+  Future<String?> _fetchHabits() async {
+    final request = ++_habitsRequest;
+
+    return _guard(() async {
+      final loaded = await _repository.habits();
+
+      if (!isClosed && request == _habitsRequest) {
+        habits.value = loaded;
+      }
+    });
+  }
+
   /// Null selects nothing.
   Future<void> selectDay(int? value) async {
     final request = ++_dayRequest;
@@ -300,6 +318,7 @@ class StreakController extends GetxController {
     history.value = null;
     week.value = null;
     month.value = null;
+    habits.value = null;
     await load();
   }
 

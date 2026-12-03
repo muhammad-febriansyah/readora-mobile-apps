@@ -19,9 +19,12 @@ class OrderDetail extends StatelessWidget {
 
   final OrderItem order;
 
-  /// Built from the status the API sends. Only creation and payment carry a time.
+  /// Built from the status the API sends. A step without a time has not happened yet.
   static List<_Step> _steps(OrderItem order) {
     final refund = order.refundStatus;
+    final requestedAt = order.refund?.requestedAt;
+    final processedAt = order.refund?.processedAt;
+    final refundedAt = order.refund?.refundedAt;
 
     return [
       (title: 'Pesanan dibuat'.tr, time: order.createdAt, state: _StepState.done),
@@ -31,15 +34,15 @@ class OrderDetail extends StatelessWidget {
         'pending' => (title: 'Menunggu pembayaran'.tr, time: null, state: _StepState.waiting),
         _ => (title: 'Dibayar'.tr, time: order.paidAt, state: _StepState.done),
       },
-      if (refund != null) (title: 'Refund diajukan'.tr, time: null, state: _StepState.done),
+      if (refund != null) (title: 'Refund diajukan'.tr, time: requestedAt, state: _StepState.done),
       if (refund == 'pending') (title: 'Refund diproses'.tr, time: null, state: _StepState.waiting),
-      if (refund == 'approved') (title: 'Refund disetujui'.tr, time: null, state: _StepState.done),
-      if (refund == 'rejected') (title: 'Refund ditolak'.tr, time: null, state: _StepState.failed),
+      if (refund == 'approved') (title: 'Refund disetujui'.tr, time: processedAt, state: _StepState.done),
+      if (refund == 'rejected') (title: 'Refund ditolak'.tr, time: processedAt, state: _StepState.failed),
       if (refund == 'approved' || order.status == 'refunded')
         (
           title: 'Dana dikembalikan'.tr,
-          time: null,
-          state: order.status == 'refunded' ? _StepState.done : _StepState.waiting,
+          time: refundedAt,
+          state: order.status == 'refunded' || refundedAt != null ? _StepState.done : _StepState.waiting,
         ),
     ];
   }
@@ -49,6 +52,10 @@ class OrderDetail extends StatelessWidget {
     'pending' => 'Admin akan memeriksanya.'.tr,
     'approved' =>
       '${'Membership berakhir karena refund disetujui.'.tr} ${'Termasuk untuk anggota keluarga yang kamu undang.'.tr}',
+    'rejected' => switch (order.refund?.adminNote) {
+      final reason? => 'Alasan penolakan: @reason'.trParams({'reason': reason}),
+      null => null,
+    },
     _ => null,
   };
 
@@ -57,6 +64,10 @@ class OrderDetail extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final steps = _steps(order);
     final note = _note(order);
+    // A rejection reads as a problem, everything else as information.
+    final (noteSurface, onNote) = order.refundStatus == 'rejected'
+        ? (AppColors.error, AppColors.onError)
+        : (AppColors.info, AppColors.onInfo);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,14 +110,14 @@ class OrderDetail extends StatelessWidget {
         if (note != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.info, borderRadius: AppRadius.lgAll),
+            decoration: BoxDecoration(color: noteSurface, borderRadius: AppRadius.lgAll),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
-                const Icon(Iconsax.info_circle, size: 20, color: AppColors.onInfo),
+                Icon(Iconsax.info_circle, size: 20, color: onNote),
                 Expanded(
-                  child: Text(note, style: text.bodySmall?.copyWith(color: AppColors.onInfo, height: 1.5)),
+                  child: Text(note, style: text.bodySmall?.copyWith(color: onNote, height: 1.5)),
                 ),
               ],
             ),
