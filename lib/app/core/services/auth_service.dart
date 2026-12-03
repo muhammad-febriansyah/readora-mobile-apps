@@ -104,7 +104,11 @@ class AuthService extends GetxService {
     try {
       idToken = (await google.authenticate()).authentication.idToken;
     } on GoogleSignInException catch (error) {
-      if (error.code == GoogleSignInExceptionCode.canceled) {
+      debugPrint('Google sign-in failed: ${error.code.name} ${error.description}');
+
+      // Android also reports an app that is not registered with Google (a signing
+      // key missing in Firebase, "[16] Account reauth failed") as canceled.
+      if (error.code == GoogleSignInExceptionCode.canceled && !_isSetupError(error)) {
         return null;
       }
 
@@ -119,6 +123,12 @@ class AuthService extends GetxService {
     }
 
     return _openSession('/auth/google', {'id_token': idToken});
+  }
+
+  static bool _isSetupError(GoogleSignInException error) {
+    final description = error.description ?? '';
+
+    return description.contains('[16]') || description.toLowerCase().contains('reauth');
   }
 
   /// Only Android has a Google client so far; iOS needs its own client ID.
