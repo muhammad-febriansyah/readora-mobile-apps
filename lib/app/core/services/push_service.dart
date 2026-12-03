@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show PageRoute;
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -162,7 +161,8 @@ class PushService extends GetxService {
       settings = await messaging.getNotificationSettings();
     } else {
       // Never on top of another page or sheet; it waits for the next visit.
-      if (Get.currentRoute != Routes.MAIN || Get.routing.route is! PageRoute) {
+      // The navigator's stack is checked, since `Get.routing.route` is not tracked here.
+      if (Get.currentRoute != Routes.MAIN || (Get.key.currentState?.canPop() ?? true)) {
         return false;
       }
 

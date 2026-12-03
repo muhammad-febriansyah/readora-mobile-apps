@@ -91,12 +91,13 @@ class HomeController extends GetxController {
     }
   }
 
-  /// The carousel stays on the same book when it is still there.
+  /// The carousel stays on the same book when it is still there. Otherwise it
+  /// starts in the middle, so covers peek out on both sides.
   void _show(HomeData data) {
     final activeSlug = activeBook?.book.slug;
     final index = data.featured.indexWhere((item) => item.book.slug == activeSlug);
 
-    activeIndex.value = index < 0 ? 0 : index;
+    activeIndex.value = index < 0 ? (data.featured.length - 1) ~/ 2 : index;
     home.value = data;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

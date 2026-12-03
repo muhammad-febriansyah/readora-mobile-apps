@@ -43,6 +43,10 @@ class MainView extends GetView<MainController> {
 
   @override
   Widget build(BuildContext context) {
+    // Creates the controller, which offers the update, then asks for location
+    // and notifications. It is put lazily, so nothing else would create it.
+    controller;
+
     return Stack(
       fit: StackFit.expand,
       children: [

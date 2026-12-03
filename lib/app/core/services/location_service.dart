@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Locale, PageRoute;
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -52,7 +52,9 @@ class LocationService extends GetxService {
 
   /// Only on the home page with nothing on top of it, such as the update sheet.
   /// Otherwise it waits for the next time the home page opens.
-  bool get _isHomeInFront => Get.currentRoute == Routes.MAIN && Get.routing.route is PageRoute;
+  /// `Get.routing.route` is not tracked in this app, so the navigator's own stack
+  /// tells: the home page is alone when nothing can be popped.
+  bool get _isHomeInFront => Get.currentRoute == Routes.MAIN && !(Get.key.currentState?.canPop() ?? true);
 
   Future<void> _ask() async {
     if (!_isHomeInFront) {
